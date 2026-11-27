@@ -1,4 +1,4 @@
-# note_vibe
+# Note Vibe
 
 Aplicación web en español para estudiar **teoría musical** y **piano**.
 
@@ -13,6 +13,10 @@ Es un proyecto de **uso personal**: una herramienta de estudio a medida, sin cue
 ## Funcionalidades
 
 > Por definir. Los módulos de la aplicación se irán describiendo aquí a medida que se decidan.
+
+Previsto:
+
+- **Sonido de piano:** la app reproducirá sonidos de piano (pendiente de implementar).
 
 ## Convenciones
 
@@ -43,6 +47,10 @@ npm run preview  # previsualizar la compilación
 npm run lint     # revisar el código con ESLint
 ```
 
+## Despliegue
+
+Pendiente de decidir. La opción más probable es [Vercel](https://vercel.com/), que detecta automáticamente los proyectos de Vite (`npm run build` → `dist/`).
+
 ## Estructura del proyecto
 
 ```
@@ -54,3 +62,9 @@ npm run lint     # revisar el código con ESLint
 ├── index.html
 └── vite.config.js
 ```
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia [PolyForm Noncommercial 1.0.0](LICENSE.md).
+
+El código es público y puede usarse, modificarse y compartirse libremente con **fines no comerciales**. No está permitido su uso comercial sin el permiso del autor.
