@@ -1,0 +1,26 @@
+# Note Vibe — guía para Claude
+
+App en español para estudiar teoría musical y piano (React 19 + Vite). Uso personal.
+
+## Convenciones
+
+- **Idioma:** interfaz, contenidos y comentarios en español.
+- **Notas:** sistema latino (Do, Re, Mi, Fa, Sol, La, Si) con ♯ y ♭.
+- **Plataforma:** web y tablet, diseñada para modo apaisado.
+- **Persistencia:** progreso en `localStorage`; sin backend.
+
+## Estilos
+
+- La base de estilos es **water.css** (`src/styles/water.css`), importado en `src/main.jsx` antes que `src/index.css`.
+- Usar siempre que se pueda el HTML semántico con los estilos de water.css (botones, formularios, tablas, `details`, `dialog`…) en lugar de escribir CSS propio.
+- Solo sobrescribir cuando haga falta: ajustes globales en `src/index.css`, y estilos de componentes en su propio CSS. Reutilizar las variables de water.css (`--background`, `--text-main`, `--links`, `--border`…) para respetar el tema claro/oscuro.
+- No modificar `src/styles/water.css` directamente.
+
+## Iconos
+
+- Usar siempre **Font Awesome** (`@fortawesome/react-fontawesome` con `free-solid-svg-icons`, `free-regular-svg-icons` o `free-brands-svg-icons`), importando cada icono por separado: `import { faBolt } from '@fortawesome/free-solid-svg-icons'`.
+- Excepción: logos de marca que Font Awesome no tiene (p. ej. Vite) van como SVG oficial en `src/assets/`.
+
+## Desarrollo
+
+- El usuario arranca él mismo el servidor con `npm run dev` (puerto 5173, HMR activo). No lanzar servidores propios salvo que lo pida.

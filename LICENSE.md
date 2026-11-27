@@ -1,4 +1,4 @@
-Required Notice: Copyright (c) 2026 RaulAtWork
+Required Notice: Copyright (c) 2026 Raúl Escabia
 
 # PolyForm Noncommercial License 1.0.0
 

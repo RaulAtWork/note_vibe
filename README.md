@@ -34,6 +34,8 @@ Previsto:
 - [React 19](https://react.dev/)
 - [Vite](https://vite.dev/)
 - ESLint
+- [Font Awesome](https://fontawesome.com/) para los iconos.
+- [water.css](https://watercss.kognise.dev/) como base de estilos (`src/styles/water.css`). Se usan sus estilos por defecto y solo se sobrescriben cuando es necesario, en `src/index.css` o en el CSS de cada componente.
 
 ## Puesta en marcha
 
@@ -56,7 +58,10 @@ Pendiente de decidir. La opción más probable es [Vercel](https://vercel.com/),
 ```
 ├── public/          # recursos estáticos
 ├── src/
-│   ├── assets/      # imágenes y otros recursos importados
+│   ├── assets/      # imágenes y logos (SVG)
+│   ├── components/  # componentes de React (Header, Footer…)
+│   ├── styles/      # water.css (base de estilos, no se edita)
+│   ├── index.css    # sobrescrituras globales de estilos
 │   ├── App.jsx      # componente principal
 │   └── main.jsx     # punto de entrada
 ├── index.html
