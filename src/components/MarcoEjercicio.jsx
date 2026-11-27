@@ -1,6 +1,6 @@
-import { useNavigate } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowLeft, faRotateLeft } from '@fortawesome/free-solid-svg-icons'
+import { faRotateLeft } from '@fortawesome/free-solid-svg-icons'
+import BotonVolver from './BotonVolver.jsx'
 import EtiquetaNivel from './EtiquetaNivel.jsx'
 import './MarcoEjercicio.css'
 
@@ -36,19 +36,11 @@ function MarcoEjercicio({
   puedeReiniciar = true,
   children,
 }) {
-  const navegar = useNavigate()
-
   return (
     <div className="marco-ejercicio">
       <div className="marco-ejercicio-barra">
         <div className="marco-ejercicio-acciones">
-          <button
-            type="button"
-            className="marco-ejercicio-volver"
-            onClick={() => navegar(volverA)}
-          >
-            <FontAwesomeIcon icon={faArrowLeft} /> Volver
-          </button>
+          <BotonVolver a={volverA} />
           {onReiniciar && (
             <button
               type="button"

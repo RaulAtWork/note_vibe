@@ -49,7 +49,53 @@ var {
   --bar-text: #e6e6e6;
   --bar-text-bright: #fff;
   --bar-links: #41adff;
+  /* Header translúcido: el contenido se ve desenfocado al pasar por detrás */
+  --header-background: rgba(43, 43, 43, 0.72);
+  --header-blur: 12px;
   --footer-text: #999;
+
+  /* Fondo de la app: degradado suave con lunares (polka dots) */
+  --fondo-degradado-inicio: #f4f7fd;
+  --fondo-degradado-fin: #fbf3f8;
+  --fondo-lunar: rgba(70, 90, 150, 0.13);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo-degradado-inicio: #1c2633;
+    --fondo-degradado-fin: #262033;
+    --fondo-lunar: rgba(255, 255, 255, 0.07);
+  }
+}
+
+/*
+ * Fondo: el degradado va en <html> y los lunares en una capa fija encima,
+ * que se desvanece en diagonal (más visibles arriba a la izquierda).
+ * El body se deja transparente para que se vean.
+ */
+html {
+  background: linear-gradient(
+      135deg,
+      var(--fondo-degradado-inicio),
+      var(--fondo-degradado-fin)
+    )
+    fixed;
+}
+
+body {
+  background: transparent;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--fondo-lunar) 2px, transparent 2.5px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(135deg, #000 0%, rgba(0, 0, 0, 0.25) 100%);
+  mask-image: linear-gradient(135deg, #000 0%, rgba(0, 0, 0, 0.25) 100%);
 }
 
 /*
@@ -128,6 +174,12 @@ body {
   padding: 12px 20px;
   background: var(--bar-background);
   color: var(--bar-text);
+}
+
+#root > header {
+  background: var(--header-background);
+  -webkit-backdrop-filter: blur(var(--header-blur));
+  backdrop-filter: blur(var(--header-blur));
 }
 
 #root > header h1 {

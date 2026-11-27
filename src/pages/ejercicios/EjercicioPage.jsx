@@ -1,6 +1,7 @@
-import { Link, Navigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowLeft, faPersonDigging } from '@fortawesome/free-solid-svg-icons'
+import { faPersonDigging } from '@fortawesome/free-solid-svg-icons'
+import BotonVolver from '../../components/BotonVolver.jsx'
 import { EJERCICIOS } from './ejercicios.js'
 import './EjerciciosPage.css'
 
@@ -25,9 +26,9 @@ function EjercicioPage() {
 
   return (
     <div className="ejercicios">
-      <Link to="/ejercicios" className="ejercicio-volver">
-        <FontAwesomeIcon icon={faArrowLeft} /> Ejercicios
-      </Link>
+      <div className="ejercicio-volver">
+        <BotonVolver a="/ejercicios" />
+      </div>
       <h2>{ejercicio.titulo}</h2>
       {Contenido ? (
         <Contenido />

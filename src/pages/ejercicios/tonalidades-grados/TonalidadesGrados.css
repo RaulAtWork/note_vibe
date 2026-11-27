@@ -3,58 +3,66 @@
   --fallo: #d64545;
 }
 
-/* Lista de ejercicios: cada uno es una fila con borde */
+/* Lista de ejercicios: grupos por dificultad con cards en horizontal */
 .categoria-ejercicios h3 {
   margin-top: 8px;
 }
 
-.filas-ejercicios {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.grupo-nivel + .grupo-nivel {
+  margin-top: 20px;
 }
 
-.filas-ejercicios li + li {
-  margin-top: 10px;
+.grupo-nivel-titulo {
+  margin: 0 0 10px;
 }
 
-.fila-ejercicio {
+.grupo-nivel-titulo .etiqueta-nivel {
+  font-size: 0.85rem;
+  padding: 3px 14px;
+}
+
+.cards-ejercicios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.card-ejercicio {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 18px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--background-alt);
   color: var(--text-main);
-  transition: border-color 0.15s;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
 }
 
-.fila-ejercicio:hover {
+.card-ejercicio:hover {
   border-color: var(--links);
   text-decoration: none;
+  transform: translateY(-2px);
 }
 
-.fila-ejercicio-texto {
+.card-ejercicio-descripcion {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.fila-ejercicio-texto > span:not(.fila-ejercicio-titulo) {
   color: var(--text-muted);
-  font-size: 0.9em;
+  font-size: 0.85em;
 }
 
-.fila-ejercicio-titulo {
+.card-ejercicio-pie {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 /* Recuadro gris oscuro con el número de intentos */
-.fila-ejercicio-intentos {
+.card-ejercicio-intentos {
   padding: 1px 8px;
   border-radius: 4px;
   background: #4a4a4a;
@@ -64,14 +72,10 @@
   white-space: nowrap;
 }
 
-.fila-ejercicio-progreso {
+.card-ejercicio-progreso {
   color: var(--text-muted);
-  font-size: 0.9em;
-  white-space: nowrap;
-}
-
-.fila-ejercicio-flecha {
-  color: var(--text-muted);
+  font-size: 0.8em;
+  text-align: right;
 }
 
 /* Ejercicio «Adivinar el grado» (centro del MarcoEjercicio) */

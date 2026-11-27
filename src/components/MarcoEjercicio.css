@@ -27,18 +27,6 @@
   white-space: nowrap;
 }
 
-/* Volver: fondo blanco y texto azul oscuro */
-.marco-ejercicio-acciones .marco-ejercicio-volver {
-  background: #fff;
-  color: #0b3d91;
-  border: 1px solid var(--border);
-  font-weight: 600;
-}
-
-.marco-ejercicio-acciones .marco-ejercicio-volver:hover {
-  background: #eef3fb;
-}
-
 .marco-ejercicio-cabecera {
   max-width: 520px;
   text-align: center;
