@@ -15,6 +15,7 @@ App en español para estudiar teoría musical y piano (React 19 + Vite). Uso per
 - Usar siempre que se pueda el HTML semántico con los estilos de water.css (botones, formularios, tablas, `details`, `dialog`…) en lugar de escribir CSS propio.
 - Solo sobrescribir cuando haga falta: ajustes globales en `src/index.css`, y estilos de componentes en su propio CSS. Reutilizar las variables de water.css (`--background`, `--text-main`, `--links`, `--border`…) para respetar el tema claro/oscuro.
 - No modificar `src/styles/water.css` directamente.
+- Tipografía: **Poppins** para todo (`src/assets/fonts/`, pesos 400, 600 y 700, declarados con `@font-face` en `src/index.css`). Única excepción: símbolos musicales que Poppins no tiene (p. ej. la clave 𝄞).
 
 ## Iconos
 

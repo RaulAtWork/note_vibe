@@ -34,6 +34,7 @@ Previsto:
 - [React 19](https://react.dev/)
 - [Vite](https://vite.dev/)
 - ESLint
+- [Poppins](https://fonts.google.com/specimen/Poppins) como tipografía (`src/assets/fonts/`, licencia SIL Open Font License).
 - [Font Awesome](https://fontawesome.com/) para los iconos.
 - [water.css](https://watercss.kognise.dev/) como base de estilos (`src/styles/water.css`). Se usan sus estilos por defecto y solo se sobrescriben cuando es necesario, en `src/index.css` o en el CSS de cada componente.
 
@@ -58,7 +59,7 @@ Pendiente de decidir. La opción más probable es [Vercel](https://vercel.com/),
 ```
 ├── public/          # recursos estáticos
 ├── src/
-│   ├── assets/      # imágenes y logos (SVG)
+│   ├── assets/      # imágenes, logos (SVG) y fuentes (fonts/)
 │   ├── components/  # componentes de React (Header, Footer…)
 │   ├── styles/      # water.css (base de estilos, no se edita)
 │   ├── index.css    # sobrescrituras globales de estilos
