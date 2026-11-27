@@ -22,6 +22,7 @@
   margin: 0 0 6px;
   font-size: 1rem;
   font-weight: 700;
+  text-transform: uppercase;
 }
 
 /* Temas: con un pequeño margen a la izquierda bajo su categoría */
@@ -33,6 +34,19 @@
 
 .teoria-temas li + li {
   margin-top: 4px;
+}
+
+/* Guion delante de cada tema; si el título ocupa varias líneas, se alinean tras el guion */
+.teoria-temas li {
+  position: relative;
+  padding-left: 0.9em;
+}
+
+.teoria-temas li::before {
+  content: '-';
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
 }
 
 .teoria-temas a {
@@ -50,8 +64,21 @@
   padding-bottom: 32px;
 }
 
+/* Título de cada tema */
 .teoria-contenido h2 {
   margin-top: 16px;
+  text-transform: uppercase;
+}
+
+/* Celdas de tabla centradas (p. ej. la columna «Grado») */
+.teoria-contenido .celda-centrada {
+  text-align: center;
+}
+
+/* Nombres de los grados principales (tónica, subdominante, dominante) */
+.grado-principal {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Diagrama del círculo de quintas */

@@ -26,6 +26,7 @@ App en español para estudiar teoría musical y piano (React 19 + Vite). Uso per
 
 - Rutas con **React Router** (`react-router`), definidas en `src/App.jsx`. El menú principal está en `src/components/Header.jsx` (array `SECCIONES`).
 - Cada sección es una página en `src/pages/<seccion>/`.
+- **Home** (`/`): página de inicio, no aparece en el menú; se llega desde el título «Note Vibe» del header. Cualquier ruta desconocida redirige a `/`.
 - **Teoría** (`/teoria/:temaId`): barra lateral con categorías (negrita) y temas (sangrados). El índice está en `src/pages/teoria/temas.js`; cada tema es un componente en `src/pages/teoria/temas/`. Para añadir un tema: crear el componente y registrarlo en `temas.js`.
 - `vercel.json` redirige todas las rutas a `index.html` (necesario para las rutas del SPA en Vercel).
 

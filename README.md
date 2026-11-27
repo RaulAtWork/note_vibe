@@ -14,11 +14,15 @@ Es un proyecto de **uso personal**: una herramienta de estudio a medida, sin cue
 
 > Los módulos de la aplicación se irán describiendo aquí a medida que se decidan.
 
+### Home
+
+Página de inicio con un mensaje de bienvenida. Se accede al abrir la app o pulsando el título «Note Vibe» del header.
+
 ### Teoría
 
 Sección con una barra lateral de temas organizados por categorías:
 
-- **Básico**
+- **Grados y tonalidades**
   - Sensación de cada grado
   - Círculo de quintas
 

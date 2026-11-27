@@ -8,7 +8,7 @@ import CirculoQuintas from './temas/CirculoQuintas.jsx'
  */
 export const CATEGORIAS = [
   {
-    nombre: 'Básico',
+    nombre: 'Grados y tonalidades',
     temas: [
       {
         id: 'sensacion-grados',

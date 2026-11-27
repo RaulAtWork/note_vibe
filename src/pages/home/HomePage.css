@@ -1,0 +1,20 @@
+/* Home: mensaje centrado en vertical y horizontal dentro del contenido */
+.home {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.home h2 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+}
+
+.home p {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--text-muted);
+}

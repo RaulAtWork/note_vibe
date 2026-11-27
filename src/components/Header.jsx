@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router'
+import { Link, NavLink } from 'react-router'
+import FullscreenButton from './FullscreenButton.jsx'
 
 // Secciones del menú principal
 const SECCIONES = [{ ruta: '/teoria', titulo: 'Teoría' }]
@@ -7,10 +8,12 @@ function Header() {
   return (
     <header>
       <h1>
-        <span className="header-clef" aria-hidden="true">
-          𝄞
-        </span>
-        Note Vibe
+        <Link to="/" className="header-home">
+          <span className="header-clef" aria-hidden="true">
+            𝄞
+          </span>
+          Note Vibe
+        </Link>
       </h1>
       <nav className="header-menu" aria-label="Menú principal">
         <ul>
@@ -21,6 +24,7 @@ function Header() {
           ))}
         </ul>
       </nav>
+      <FullscreenButton />
     </header>
   )
 }
