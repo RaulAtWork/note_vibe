@@ -1,12 +1,18 @@
+import { Navigate, Route, Routes } from 'react-router'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
+import TeoriaPage from './pages/teoria/TeoriaPage.jsx'
 
 function App() {
   return (
     <>
       <Header />
       <main>
-        <p>Aquí irá el contenido de la aplicación.</p>
+        <Routes>
+          <Route path="/" element={<Navigate to="/teoria" replace />} />
+          <Route path="/teoria/:temaId?" element={<TeoriaPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
       <Footer />
     </>

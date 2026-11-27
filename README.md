@@ -12,7 +12,15 @@ Es un proyecto de **uso personal**: una herramienta de estudio a medida, sin cue
 
 ## Funcionalidades
 
-> Por definir. Los módulos de la aplicación se irán describiendo aquí a medida que se decidan.
+> Los módulos de la aplicación se irán describiendo aquí a medida que se decidan.
+
+### Teoría
+
+Sección con una barra lateral de temas organizados por categorías:
+
+- **Básico**
+  - Sensación de cada grado
+  - Círculo de quintas
 
 Previsto:
 
@@ -33,6 +41,7 @@ Previsto:
 
 - [React 19](https://react.dev/)
 - [Vite](https://vite.dev/)
+- [React Router](https://reactrouter.com/) para la navegación entre secciones.
 - ESLint
 - [Poppins](https://fonts.google.com/specimen/Poppins) como tipografía (`src/assets/fonts/`, licencia SIL Open Font License).
 - [Font Awesome](https://fontawesome.com/) para los iconos.
@@ -61,11 +70,13 @@ Pendiente de decidir. La opción más probable es [Vercel](https://vercel.com/),
 ├── src/
 │   ├── assets/      # imágenes, logos (SVG) y fuentes (fonts/)
 │   ├── components/  # componentes de React (Header, Footer…)
+│   ├── pages/       # una carpeta por sección (teoria/…)
 │   ├── styles/      # water.css (base de estilos, no se edita)
 │   ├── index.css    # sobrescrituras globales de estilos
 │   ├── App.jsx      # componente principal
 │   └── main.jsx     # punto de entrada
 ├── index.html
+├── vercel.json      # redirección de rutas para Vercel
 └── vite.config.js
 ```
 

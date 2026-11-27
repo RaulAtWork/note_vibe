@@ -76,6 +76,35 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+/* Menú horizontal del header */
+.header-menu ul {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#root > header .header-menu a {
+  color: var(--bar-text);
+  font-weight: 600;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+
+#root > header .header-menu a:hover {
+  color: var(--bar-text-bright);
+  text-decoration: none;
+}
+
+#root > header .header-menu a.active {
+  color: var(--bar-text-bright);
+  border-bottom-color: var(--bar-links);
 }
 
 #root > header,

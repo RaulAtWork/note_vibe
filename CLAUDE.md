@@ -22,6 +22,13 @@ App en español para estudiar teoría musical y piano (React 19 + Vite). Uso per
 - Usar siempre **Font Awesome** (`@fortawesome/react-fontawesome` con `free-solid-svg-icons`, `free-regular-svg-icons` o `free-brands-svg-icons`), importando cada icono por separado: `import { faBolt } from '@fortawesome/free-solid-svg-icons'`.
 - Excepción: logos de marca que Font Awesome no tiene (p. ej. Vite) van como SVG oficial en `src/assets/`.
 
+## Estructura y navegación
+
+- Rutas con **React Router** (`react-router`), definidas en `src/App.jsx`. El menú principal está en `src/components/Header.jsx` (array `SECCIONES`).
+- Cada sección es una página en `src/pages/<seccion>/`.
+- **Teoría** (`/teoria/:temaId`): barra lateral con categorías (negrita) y temas (sangrados). El índice está en `src/pages/teoria/temas.js`; cada tema es un componente en `src/pages/teoria/temas/`. Para añadir un tema: crear el componente y registrarlo en `temas.js`.
+- `vercel.json` redirige todas las rutas a `index.html` (necesario para las rutas del SPA en Vercel).
+
 ## Desarrollo
 
 - El usuario arranca él mismo el servidor con `npm run dev` (puerto 5173, HMR activo). No lanzar servidores propios salvo que lo pida.

@@ -1,0 +1,89 @@
+/* Página Teoría: barra lateral de temas a la izquierda y contenido a la derecha */
+.teoria {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.teoria-sidebar {
+  position: sticky;
+  top: 90px;
+  padding: 16px 16px 16px 0;
+  border-right: 1px solid var(--border);
+}
+
+.teoria-sidebar section + section {
+  margin-top: 16px;
+}
+
+/* Categoría: en negrita */
+.teoria-categoria {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Temas: con un pequeño margen a la izquierda bajo su categoría */
+.teoria-temas {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+}
+
+.teoria-temas li + li {
+  margin-top: 4px;
+}
+
+.teoria-temas a {
+  color: var(--text-main);
+}
+
+.teoria-temas a.active {
+  color: var(--links);
+  font-weight: 600;
+}
+
+.teoria-contenido {
+  min-width: 0;
+  max-width: 900px;
+  padding-bottom: 32px;
+}
+
+.teoria-contenido h2 {
+  margin-top: 16px;
+}
+
+/* Diagrama del círculo de quintas */
+.circulo-quintas {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 24px auto;
+}
+
+.circulo-quintas text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--text-main);
+}
+
+.circulo-quintas .cq-anillo {
+  fill: none;
+  stroke: var(--border);
+}
+
+.circulo-quintas .cq-mayor {
+  font-weight: 700;
+  fill: var(--text-bright);
+}
+
+.circulo-quintas .cq-armadura {
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+.circulo-quintas .cq-centro {
+  font-size: 10px;
+  fill: var(--text-muted);
+}
