@@ -81,6 +81,53 @@
   text-underline-offset: 3px;
 }
 
+/* «Pruébalo» de la sensación de cada grado: controles a la izquierda, pentagrama al lado */
+.prueba-grados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 6px;
+  background: var(--background-alt);
+}
+
+.prueba-grados-controles {
+  flex: 0 0 240px;
+}
+
+.prueba-grados-controles select {
+  width: 100%;
+  margin-right: 0;
+}
+
+.prueba-grados-etiqueta {
+  display: block;
+  margin: 8px 0 4px;
+}
+
+.prueba-grados-botones {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.prueba-grados-botones button {
+  margin: 0;
+  padding: 10px 0;
+  font-weight: 700;
+}
+
+.prueba-grados-botones button.activo {
+  background: var(--links);
+  color: #fff;
+}
+
+.prueba-grados-pentagrama {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
 /* Diagrama del círculo de quintas */
 .circulo-quintas {
   display: block;

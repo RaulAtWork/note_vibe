@@ -1,3 +1,5 @@
+import PruebaGrados from './PruebaGrados.jsx'
+
 // `principal`: grados de las funciones tonales principales (I, IV, V)
 const GRADOS = [
   {
@@ -108,13 +110,12 @@ function SensacionGrados() {
         </li>
       </ul>
 
-      <h3>Cómo practicarlo</h3>
+      <h3>Pruébalo</h3>
       <p>
-        Elige una tonalidad, toca la tónica en el registro grave y mantenla
-        sonando. Encima, toca cada grado de la escala y quédate unos segundos en
-        él: fíjate en si te pide moverse o si te deja descansar, y hacia qué
-        grado quiere ir.
+        Elige una tonalidad y pulsa un grado para escucharlo. En el pentagrama
+        verás la escala completa y, resaltado, el grado que suena.
       </p>
+      <PruebaGrados />
     </article>
   )
 }

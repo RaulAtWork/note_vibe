@@ -23,12 +23,12 @@ Página de inicio con un mensaje de bienvenida. Se accede al abrir la app o puls
 Sección con una barra lateral de temas organizados por categorías:
 
 - **Grados y tonalidades**
-  - Sensación de cada grado
+  - Sensación de cada grado (con un «Pruébalo»: eliges tonalidad y grado, suena la nota y se resalta en el pentagrama de la escala)
   - Círculo de quintas
 
-Previsto:
+### Sonido de piano
 
-- **Sonido de piano:** la app reproducirá sonidos de piano (pendiente de implementar).
+Las notas de piano se generan en el propio navegador con la Web Audio API (síntesis, sin muestras de audio ni conexión a internet). Módulo: `src/audio/piano.js`.
 
 ## Convenciones
 
@@ -48,6 +48,7 @@ Previsto:
 - [React Router](https://reactrouter.com/) para la navegación entre secciones.
 - ESLint
 - [Poppins](https://fonts.google.com/specimen/Poppins) como tipografía (`src/assets/fonts/`, licencia SIL Open Font License).
+- [Bravura](https://github.com/steinbergmedia/bravura) para la notación musical (`src/assets/fonts/`, licencia SIL Open Font License).
 - [Font Awesome](https://fontawesome.com/) para los iconos.
 - [water.css](https://watercss.kognise.dev/) como base de estilos (`src/styles/water.css`). Se usan sus estilos por defecto y solo se sobrescriben cuando es necesario, en `src/index.css` o en el CSS de cada componente.
 
@@ -73,7 +74,9 @@ Pendiente de decidir. La opción más probable es [Vercel](https://vercel.com/),
 ├── public/          # recursos estáticos
 ├── src/
 │   ├── assets/      # imágenes, logos (SVG) y fuentes (fonts/)
-│   ├── components/  # componentes de React (Header, Footer…)
+│   ├── audio/       # sonido de piano (Web Audio)
+│   ├── components/  # componentes de React (Header, Footer, Pentagrama…)
+│   ├── musica/      # teoría musical: notas, tonalidades y escalas
 │   ├── pages/       # una carpeta por sección (teoria/…)
 │   ├── styles/      # water.css (base de estilos, no se edita)
 │   ├── index.css    # sobrescrituras globales de estilos
