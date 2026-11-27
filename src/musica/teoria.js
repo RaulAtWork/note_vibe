@@ -55,21 +55,45 @@ export const TONALIDADES_MAYORES = [
   nombre: `${nombreNota(tonica)} mayor`,
 }))
 
+/** Tonalidad mayor elegida al azar (sin Do♯ ni Do♭, de 7 alteraciones). */
+export function tonalidadAleatoria() {
+  const posibles = TONALIDADES_MAYORES.filter((t) => t.id !== 'Do♯' && t.id !== 'Do♭')
+  return posibles[Math.floor(Math.random() * posibles.length)]
+}
+
 /**
- * Escala mayor ascendente desde la tónica (en la octava 4), con la octava
- * superior incluida: 8 notas con su nombre correctamente escrito.
+ * Cadencia perfecta I–IV–V–I en una tonalidad mayor, a cuatro voces con
+ * enlaces suaves (bajo + tres voces cerca de la tónica).
+ * @param {number} midiTonica MIDI de la tónica (p. ej. 60 para Do mayor)
+ * @returns {number[][]} Cuatro acordes con sus notas MIDI
  */
-export function escalaMayor(tonica) {
+export function cadenciaPerfecta(midiTonica) {
+  const t = midiTonica
+  return [
+    [t - 12, t, t + 4, t + 7], // I
+    [t - 7, t, t + 5, t + 9], // IV
+    [t - 5, t - 1, t + 2, t + 7], // V
+    [t - 12, t, t + 4, t + 7], // I
+  ]
+}
+
+/**
+ * Escala mayor ascendente desde la tónica, con la octava superior incluida:
+ * 8 notas con su nombre correctamente escrito.
+ * @param {object} tonica Tonalidad de TONALIDADES_MAYORES
+ * @param {number} [octavaTonica=4] Octava en la que empieza la escala
+ */
+export function escalaMayor(tonica, octavaTonica = 4) {
   const semitonoTonica = SEMITONOS_LETRA[tonica.letra] + tonica.alteracion
   const intervalos = [...ESCALA_MAYOR, 12]
 
   return intervalos.map((intervalo, i) => {
     const letraAbsoluta = tonica.letra + i
     const letra = letraAbsoluta % 7
-    const octava = 4 + Math.floor(letraAbsoluta / 7)
+    const octava = octavaTonica + Math.floor(letraAbsoluta / 7)
     // Semitonos que debería tener la nota frente a los de la letra natural
     const objetivo = semitonoTonica + intervalo
-    const natural = SEMITONOS_LETRA[letra] + 12 * (octava - 4)
+    const natural = SEMITONOS_LETRA[letra] + 12 * (octava - octavaTonica)
     return { letra, alteracion: objetivo - natural, octava }
   })
 }

@@ -2,7 +2,10 @@ import { Link, NavLink } from 'react-router'
 import FullscreenButton from './FullscreenButton.jsx'
 
 // Secciones del menú principal
-const SECCIONES = [{ ruta: '/teoria', titulo: 'Teoría' }]
+const SECCIONES = [
+  { ruta: '/teoria', titulo: 'Teoría' },
+  { ruta: '/ejercicios', titulo: 'Ejercicios' },
+]
 
 function Header() {
   return (

@@ -16,7 +16,7 @@ App en español para estudiar teoría musical y piano (React 19 + Vite). Uso per
 - Solo sobrescribir cuando haga falta: ajustes globales en `src/index.css`, y estilos de componentes en su propio CSS. Reutilizar las variables de water.css (`--background`, `--text-main`, `--links`, `--border`…) para respetar el tema claro/oscuro.
 - No modificar `src/styles/water.css` directamente.
 - Tipografía: **Poppins** para todo (`src/assets/fonts/`, pesos 400, 600 y 700, declarados con `@font-face` en `src/index.css`). Única excepción: símbolos musicales que Poppins no tiene (p. ej. la clave 𝄞).
-- Notación musical (pentagramas, claves, figuras, alteraciones): fuente **Bravura** (SMuFL, `src/assets/fonts/Bravura.woff2`, licencia OFL). Usar el componente `src/components/Pentagrama.jsx`.
+- Notación musical (pentagramas, claves, figuras, alteraciones): fuente **Bravura** (SMuFL, `src/assets/fonts/Bravura.woff2`, licencia OFL). Usar el componente `src/components/Pentagrama.jsx` (clave de sol o de fa con la prop `clave`).
 
 ## Música y sonido
 
@@ -34,6 +34,12 @@ App en español para estudiar teoría musical y piano (React 19 + Vite). Uso per
 - Cada sección es una página en `src/pages/<seccion>/`.
 - **Home** (`/`): página de inicio, no aparece en el menú; se llega desde el título «Note Vibe» del header. Cualquier ruta desconocida redirige a `/`.
 - **Teoría** (`/teoria/:temaId`): barra lateral con categorías (negrita) y temas (sangrados). El índice está en `src/pages/teoria/temas.js`; cada tema es un componente en `src/pages/teoria/temas/`. Para añadir un tema: crear el componente y registrarlo en `temas.js`.
+- **Ejercicios** (`/ejercicios`): rejilla de cards. El índice está en `src/pages/ejercicios/ejercicios.js` (id, título, descripción, icono de Font Awesome y `componente`). Cada card abre `/ejercicios/:ejercicioId`; si `componente` es `null` se muestra «en construcción». Un componente puede tener subrutas propias (`/ejercicios/:ejercicioId/*`).
+- **Tonalidades y grados** (`src/pages/ejercicios/tonalidades-grados/`): categorías con ejercicios en filas (cards en forma de fila). Se definen en `ejercicios.js` de esa carpeta; los de tipo «adivinar-grado» solo necesitan `id`, `tonalidad` (o `'aleatoria'`: una al azar por serie), `grados` (índices 0 = I … 6 = VII), `nivel` y opcionalmente `octava` (4 por defecto; con 3 o menos el pentagrama usa clave de fa) u `octavas` (lista; cada pregunta usa una al azar). Al empezar la serie suena la cadencia I–IV–V–I (`cadenciaPerfecta` en `teoria.js`) y luego la nota; hay botones «Cadencia» y «Repetir nota».
+- **Nivel de dificultad:** todo ejercicio lleva `nivel` (`'facil' | 'normal' | 'avanzado' | 'experto'`), mostrado con `src/components/EtiquetaNivel.jsx` en la lista y junto al título del ejercicio.
+- **Todo ejercicio** se envuelve en `src/components/MarcoEjercicio.jsx`: barra superior con los botones «Volver» (cancela) y «Reiniciar» a la izquierda, título y descripción en el centro, y el panel de intentos/aciertos a la derecha. El centro queda solo para el ejercicio. Dentro de un ejercicio no se muestra la cabecera de la sección.
+- Los ejercicios se juegan en **series de intentos según el nivel**: 10 en fácil y 20 en normal, avanzado y experto (`INTENTOS_POR_NIVEL`; un ejercicio puede fijar otro con `intentos`). El número se muestra en cada fila de la lista y terminan con una pantalla de resultado.
+- **Progreso:** `src/progreso.js` guarda en `localStorage` solo las series completadas (`registrarSerie`): series, intentos, aciertos y mejor serie. Reiniciar o salir descarta la serie en curso.
 - `vercel.json` redirige todas las rutas a `index.html` (necesario para las rutas del SPA en Vercel).
 
 ## Desarrollo

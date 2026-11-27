@@ -26,6 +26,27 @@ Sección con una barra lateral de temas organizados por categorías:
   - Sensación de cada grado (con un «Pruébalo»: eliges tonalidad y grado, suena la nota y se resalta en el pentagrama de la escala)
   - Círculo de quintas
 
+### Ejercicios
+
+Sección con una card por tipo de ejercicio:
+
+- **Tonalidades y grados**
+  - *Adivinar el grado:* al empezar suena la cadencia I–IV–V–I y después una nota; hay que decir qué grado es. Se puede volver a escuchar la cadencia o la nota. Ejercicios:
+    - Grados I, III, IV y V en Do mayor (fácil)
+    - Grados I, III, IV y V en Do mayor, octava 3 (fácil)
+    - Grados I, III, IV y V en Do mayor, octava 5 (fácil)
+    - Todos los grados en Do mayor (normal)
+    - Todos los grados en Do mayor, octava 3 (normal)
+    - Todos los grados en Do mayor, octava 5 (normal)
+    - Todos los grados en tonalidad aleatoria, la misma durante toda la serie (avanzado)
+    - Todos los grados en Do mayor, octava aleatoria (3, 4 o 5) en cada pregunta (avanzado)
+    - Todos los grados en tonalidad aleatoria y octava aleatoria (experto)
+- **Dictados** (en construcción)
+
+Cada ejercicio tiene una etiqueta de dificultad (fácil, normal, avanzado o experto) y se juega en series de 10 intentos (fácil) o 20 (normal, avanzado y experto); las series completadas se guardan en `localStorage`.
+
+Todos los ejercicios comparten el mismo marco: una barra superior con los botones «Volver» y «Reiniciar» a la izquierda, el título y la descripción del ejercicio en el centro, y el panel de intentos y aciertos a la derecha. El centro queda libre para el ejercicio.
+
 ### Sonido de piano
 
 Las notas de piano se generan en el propio navegador con la Web Audio API (síntesis, sin muestras de audio ni conexión a internet). Módulo: `src/audio/piano.js`.

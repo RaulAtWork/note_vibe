@@ -1,0 +1,28 @@
+/* Etiqueta de dificultad: un color por nivel */
+.etiqueta-nivel {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #fff;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.etiqueta-nivel-facil {
+  background: #2e9d4b;
+}
+
+.etiqueta-nivel-normal {
+  background: #1f78c8;
+}
+
+.etiqueta-nivel-avanzado {
+  background: #d9822b;
+}
+
+.etiqueta-nivel-experto {
+  background: #c0392b;
+}

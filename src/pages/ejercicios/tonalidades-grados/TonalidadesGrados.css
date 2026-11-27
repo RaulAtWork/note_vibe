@@ -1,0 +1,180 @@
+:root {
+  --acierto: #2e9d4b;
+  --fallo: #d64545;
+}
+
+/* Lista de ejercicios: cada uno es una fila con borde */
+.categoria-ejercicios h3 {
+  margin-top: 8px;
+}
+
+.filas-ejercicios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.filas-ejercicios li + li {
+  margin-top: 10px;
+}
+
+.fila-ejercicio {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background-alt);
+  color: var(--text-main);
+  transition: border-color 0.15s;
+}
+
+.fila-ejercicio:hover {
+  border-color: var(--links);
+  text-decoration: none;
+}
+
+.fila-ejercicio-texto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fila-ejercicio-texto > span:not(.fila-ejercicio-titulo) {
+  color: var(--text-muted);
+  font-size: 0.9em;
+}
+
+.fila-ejercicio-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Recuadro gris oscuro con el número de intentos */
+.fila-ejercicio-intentos {
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: #4a4a4a;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fila-ejercicio-progreso {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+.fila-ejercicio-flecha {
+  color: var(--text-muted);
+}
+
+/* Ejercicio «Adivinar el grado» (centro del MarcoEjercicio) */
+/* Botones de acción: Empezar, o Cadencia / Repetir nota / Siguiente */
+.adivinar-grado-accion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.adivinar-grado-accion button {
+  min-width: 160px;
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.adivinar-grado-accion .adivinar-grado-siguiente {
+  background: var(--links);
+  color: #fff;
+}
+
+.adivinar-grado-opciones {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.adivinar-grado-opciones button {
+  width: 80px;
+  margin: 0;
+  padding: 18px 0;
+  font-size: 1.3em;
+  font-weight: 700;
+}
+
+.adivinar-grado-opciones button.correcta,
+.adivinar-grado-opciones button.correcta:disabled {
+  background: var(--acierto);
+  color: #fff;
+  opacity: 1;
+}
+
+.adivinar-grado-opciones button.incorrecta,
+.adivinar-grado-opciones button.incorrecta:disabled {
+  background: var(--fallo);
+  color: #fff;
+  opacity: 1;
+}
+
+/* Reserva su altura aunque esté vacío, para que nada salte al responder */
+.adivinar-grado-resultado {
+  min-height: 1.5em;
+  margin: 0;
+  font-weight: 600;
+}
+
+.adivinar-grado-resultado.acierto {
+  color: var(--acierto);
+}
+
+.adivinar-grado-resultado.fallo {
+  color: var(--fallo);
+}
+
+.adivinar-grado-pentagrama {
+  width: 100%;
+  max-width: 480px;
+}
+
+/* Resultado al terminar la serie */
+.adivinar-grado-final {
+  text-align: center;
+}
+
+.adivinar-grado-final-icono {
+  font-size: 2.5rem;
+  color: var(--links);
+}
+
+.adivinar-grado-final h3 {
+  margin: 12px 0 0;
+}
+
+.adivinar-grado-final-nota {
+  margin: 8px 0;
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+
+.adivinar-grado-final-detalle {
+  color: var(--text-muted);
+}
+
+.adivinar-grado-final-acciones {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.adivinar-grado-final-acciones button {
+  margin: 0;
+}
