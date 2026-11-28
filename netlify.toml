@@ -1,0 +1,16 @@
+# Configuración de despliegue en Netlify
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 necesita Node 20.19+ o 22.12+; se fija una LTS para builds reproducibles
+  NODE_VERSION = "24"
+
+# SPA: cualquier ruta (p. ej. /teoria/calidad-intervalo al recargar) sirve index.html
+# y React Router decide qué mostrar. Los archivos que existen en dist se sirven tal cual.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

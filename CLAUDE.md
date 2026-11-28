@@ -44,7 +44,7 @@ App en español para estudiar teoría musical y piano (React 19 + Vite). Uso per
 - **Todo ejercicio** se envuelve en `src/components/MarcoEjercicio.jsx`: barra superior con los botones «Volver» (cancela) y «Reiniciar» a la izquierda, título y descripción en el centro, y el panel de intentos/aciertos a la derecha. El centro queda solo para el ejercicio. Dentro de un ejercicio no se muestra la cabecera de la sección.
 - Los ejercicios con corrección se juegan en **series de intentos según el nivel**: 10 en fácil y 20 en normal, avanzado y experto (`INTENTOS_POR_NIVEL`; un ejercicio puede fijar otro con `intentos`). El número se muestra en cada fila de la lista y terminan con una pantalla de resultado.
 - **Progreso:** `src/progreso.js` guarda en `localStorage` solo las series completadas (`registrarSerie`): series, intentos, aciertos y mejor serie. Reiniciar o salir descarta la serie en curso.
-- `vercel.json` redirige todas las rutas a `index.html` (necesario para las rutas del SPA en Vercel).
+- Despliegue en **Netlify** con `netlify.toml` (build `npm run build`, publica `dist`, Node 24 y redirección de todas las rutas a `index.html`, necesaria para las rutas del SPA). `vercel.json` hace lo mismo si se despliega en Vercel.
 
 ## Versiones y changelog
 
