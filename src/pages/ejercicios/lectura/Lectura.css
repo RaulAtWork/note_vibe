@@ -1,0 +1,80 @@
+/* Ejercicio «Lectura de partituras» (centro del MarcoEjercicio) */
+
+/* Opciones: nombres, sonido y tempo */
+.lectura-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 28px;
+}
+
+.lectura-opciones label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.lectura-opciones input[type='checkbox'] {
+  margin: 0;
+}
+
+.lectura-tempo input[type='range'] {
+  width: 160px;
+  margin: 0;
+}
+
+.lectura-tempo span {
+  min-width: 4.5em;
+  font-weight: 600;
+}
+
+/* Botones: Comenzar / Detener, Nueva partitura, Nota inicial */
+.lectura-accion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.lectura-accion button {
+  min-width: 150px;
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.lectura-accion .lectura-comenzar {
+  background: var(--links);
+  color: #fff;
+}
+
+/* Indicador grande: reserva su altura para que el pentagrama no salte */
+.lectura-indicador {
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--links);
+}
+
+.lectura-cuenta {
+  color: var(--text-muted);
+}
+
+.lectura-fin {
+  font-size: 1.6rem;
+  color: var(--acierto);
+}
+
+.lectura-pentagrama {
+  width: 100%;
+}
+
+.lectura-pentagrama {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 1000px;
+}

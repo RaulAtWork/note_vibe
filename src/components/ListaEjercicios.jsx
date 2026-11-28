@@ -10,7 +10,9 @@ import './ListaEjercicios.css'
  * horizontal con el número de intentos y el progreso guardado.
  *
  * Props:
- *   categorias: [{ id, nombre, ejercicios: [{ id, titulo, descripcion, nivel, intentos }] }]
+ *   categorias: [{ id, nombre, ejercicios: [{ id, titulo, descripcion, nivel, intentos, etiqueta? }] }]
+ *               (`etiqueta` sustituye a «N intentos» en el recuadro gris; sin
+ *               `intentos` no se muestra progreso: ejercicios sin corrección)
  *   rutaBase: ruta de la sección; cada card abre `${rutaBase}/${ejercicio.id}`
  */
 
@@ -21,12 +23,16 @@ function CardEjercicio({ ejercicio, rutaBase }) {
       <strong className="card-ejercicio-titulo">{ejercicio.titulo}</strong>
       <span className="card-ejercicio-descripcion">{ejercicio.descripcion}</span>
       <span className="card-ejercicio-pie">
-        <span className="card-ejercicio-intentos">{ejercicio.intentos} intentos</span>
-        <span className="card-ejercicio-progreso">
-          {progreso.mejor
-            ? `Mejor: ${progreso.mejor.aciertos}/${progreso.mejor.intentos} · Media: ${porcentaje(progreso)} %`
-            : 'Sin empezar'}
+        <span className="card-ejercicio-intentos">
+          {ejercicio.etiqueta ?? `${ejercicio.intentos} intentos`}
         </span>
+        {ejercicio.intentos != null && (
+          <span className="card-ejercicio-progreso">
+            {progreso.mejor
+              ? `Mejor: ${progreso.mejor.aciertos}/${progreso.mejor.intentos} · Media: ${porcentaje(progreso)} %`
+              : 'Sin empezar'}
+          </span>
+        )}
       </span>
     </Link>
   )

@@ -23,7 +23,15 @@ import './Pentagrama.css'
  *   barras: índices de las notas tras las que va una barra de compás
  *   minNotas: reserva el ancho de al menos este número de notas, para que el
  *             dibujo no cambie de escala al ir añadiendo notas
+ *   cursor: barra vertical de seguimiento { indice, fraccion }: está justo
+ *           delante de la nota `indice` y avanza hacia la siguiente según
+ *           `fraccion` (0..1); con indice = notas.length queda al final
+ *   anchoTotal: ancho fijo del dibujo; las notas se reparten para ocuparlo
+ *               (útil para que varias líneas de una partitura tengan la misma escala)
  */
+
+const MARGEN_CURSOR = 14 // distancia del cursor a la nota cuando esta empieza a sonar
+const MARGEN_FINAL = 35 // espacio tras la última nota
 
 const ESPACIO = 10 // distancia entre líneas
 const TAMANO_FUENTE = ESPACIO * 4
@@ -77,6 +85,8 @@ function Pentagrama({
   compas = null,
   barras = [],
   minNotas = 0,
+  cursor = null,
+  anchoTotal = null,
 }) {
   const { pasoLineaInferior, pasoClave } = CLAVES[clave]
   const pasoLineaSuperior = pasoLineaInferior + 8
@@ -99,10 +109,15 @@ function Pentagrama({
   // Posición horizontal de cada hueco: las barras de compás añaden medio hueco
   const xPrimera = X_PRIMERA_NOTA + (compas ? ANCHO_COMPAS : 0)
   const huecos = Math.max((huecoDe.at(-1) ?? -1) + 1, minNotas, 1)
+  // Con `anchoTotal`, la separación se ajusta para ocupar justo ese ancho
+  const unidades =
+    huecos - 1 + 0.5 * barrasHuecos.filter((i) => i < huecos - 1).length
+  const separacion =
+    anchoTotal && unidades > 0 ? (anchoTotal - MARGEN_FINAL - xPrimera) / unidades : SEPARACION_NOTAS
   const xDeHueco = []
   for (let i = 0, x = xPrimera; i < huecos; i++) {
     xDeHueco.push(x)
-    x += SEPARACION_NOTAS * (barrasHuecos.includes(i) ? 1.5 : 1)
+    x += separacion * (barrasHuecos.includes(i) ? 1.5 : 1)
   }
   const xBarras = barrasHuecos
     .filter((i) => i < huecos - 1)
@@ -125,7 +140,7 @@ function Pentagrama({
     return xDeHueco[huecoDe[i]] - 11 - (choca ? 12 : 0)
   })
 
-  const ancho = xDeHueco.at(-1) + 35
+  const ancho = anchoTotal ?? xDeHueco.at(-1) + MARGEN_FINAL
   // Si hay notas muy agudas, el dibujo crece hacia arriba para que quepan
   const yMasAlta = Math.min(Y_LINEA_INFERIOR, ...notas.map((n) => yDePaso(paso(n))))
   const yInicio = Math.min(0, Math.floor(yMasAlta - 12))
@@ -165,7 +180,18 @@ function Pentagrama({
       indices.forEach((i) => (plicas[i].extremo = y))
       return { desde, hasta, y, arriba }
     })
-  const xPlica = (i) => xNota[i] +(plicas[i].arriba ? MEDIA_CABEZA : -MEDIA_CABEZA)
+  const xPlica = (i) => xNota[i] + (plicas[i].arriba ? MEDIA_CABEZA : -MEDIA_CABEZA)
+
+  // Posición del cursor: interpolada entre la nota actual y la siguiente
+  let xCursor = null
+  if (cursor) {
+    const xInicioNota = (i) => (i < notas.length ? xNota[i] - MARGEN_CURSOR : ancho - 8)
+    const { indice, fraccion = 0 } = cursor
+    xCursor =
+      indice >= notas.length
+        ? ancho - 8
+        : xInicioNota(indice) + fraccion * (xInicioNota(indice + 1) - xInicioNota(indice))
+  }
 
   return (
     <svg
@@ -290,6 +316,16 @@ function Pentagrama({
           className={['pentagrama-barra-corcheas', notas[desde].clase].filter(Boolean).join(' ')}
         />
       ))}
+
+      {xCursor !== null && (
+        <line
+          x1={xCursor}
+          x2={xCursor}
+          y1={yLineaSuperior - 14}
+          y2={Y_LINEA_INFERIOR + 14}
+          className="pentagrama-cursor"
+        />
+      )}
     </svg>
   )
 }

@@ -1,4 +1,11 @@
-import { faArrowsUpDown, faDrum, faMusic, faStairs } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowsUpDown,
+  faBookOpen,
+  faDrum,
+  faMusic,
+  faStairs,
+} from '@fortawesome/free-solid-svg-icons'
+import Lectura from './lectura/Lectura.jsx'
 import TonalidadesGrados from './tonalidades-grados/TonalidadesGrados.jsx'
 import Intervalos from './intervalos/Intervalos.jsx'
 import DictadosMelodicos from './dictado-melodico/DictadosMelodicos.jsx'
@@ -38,5 +45,12 @@ export const EJERCICIOS = [
     descripcion: 'Escucha un ritmo y escribe sus figuras.',
     icono: faDrum,
     componente: null,
+  },
+  {
+    id: 'lectura',
+    titulo: 'Lectura de partituras',
+    descripcion: 'Sigue la partitura y canta las notas en clave de sol y de fa.',
+    icono: faBookOpen,
+    componente: Lectura,
   },
 ]

@@ -166,8 +166,11 @@ export function finalesDeCompas(duraciones, duracionCompas) {
  * una negra o una blanca para que la melodía «cierre».
  * @param {number} compases
  * @param {number} [maxNotas=10]
+ * @param {object} [figurasPermitidas] Figuras que pueden salir además de la negra
+ * @param {boolean} [figurasPermitidas.corcheas=true]
+ * @param {boolean} [figurasPermitidas.blancas=true]
  */
-export function generarRitmo(compases, maxNotas = 10) {
+export function generarRitmo(compases, maxNotas = 10, { corcheas = true, blancas = true } = {}) {
   for (;;) {
     const figuras = []
     for (let c = 0; c < compases; c++) {
@@ -175,10 +178,12 @@ export function generarRitmo(compases, maxNotas = 10) {
       let tiempo = 0
       while (tiempo < 4) {
         const opciones = [{ figuras: ['negra'], tiempos: 1, peso: 3 }]
-        if (!(ultimoCompas && tiempo === 3)) {
+        if (corcheas && !(ultimoCompas && tiempo === 3)) {
           opciones.push({ figuras: ['corchea', 'corchea'], tiempos: 1, peso: 2.5 })
         }
-        if (tiempo % 2 === 0) opciones.push({ figuras: ['blanca'], tiempos: 2, peso: 1.5 })
+        if (blancas && tiempo % 2 === 0) {
+          opciones.push({ figuras: ['blanca'], tiempos: 2, peso: 1.5 })
+        }
         const elegida = elegirConPeso(opciones, (o) => o.peso)
         figuras.push(...elegida.figuras)
         tiempo += elegida.tiempos

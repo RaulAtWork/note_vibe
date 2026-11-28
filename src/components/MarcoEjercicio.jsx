@@ -19,7 +19,8 @@ import './MarcoEjercicio.css'
  *   instrucciones: texto o nodo con lo que hay que hacer
  *   volverA: ruta de la lista de ejercicios
  *   intento: número de pregunta actual (0 antes de empezar)
- *   totalIntentos: número de preguntas de la serie
+ *   totalIntentos: número de preguntas de la serie (sin él no se muestra el
+ *                  panel de intentos y aciertos: ejercicios sin corrección)
  *   aciertos: aciertos de la serie
  *   onReiniciar: vuelve a empezar el ejercicio desde cero
  *   puedeReiniciar: si es false, el botón de reiniciar se desactiva
@@ -66,14 +67,16 @@ function MarcoEjercicio({
         </div>
 
         <div className="marco-ejercicio-estado">
-          <p className="marco-ejercicio-contador" aria-live="polite">
-            <span>
-              Intento <strong>{intento}</strong> / {totalIntentos}
-            </span>
-            <span>
-              Aciertos <strong>{aciertos}</strong>
-            </span>
-          </p>
+          {totalIntentos != null && (
+            <p className="marco-ejercicio-contador" aria-live="polite">
+              <span>
+                Intento <strong>{intento}</strong> / {totalIntentos}
+              </span>
+              <span>
+                Aciertos <strong>{aciertos}</strong>
+              </span>
+            </p>
+          )}
         </div>
       </div>
       <div className="marco-ejercicio-centro">{children}</div>

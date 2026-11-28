@@ -92,3 +92,11 @@
 .pentagrama-nota.dada .pentagrama-plica {
   stroke: var(--text-muted);
 }
+
+/* Barra de seguimiento (cursor) que recorre las notas al leer */
+.pentagrama-cursor {
+  stroke: var(--links);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
