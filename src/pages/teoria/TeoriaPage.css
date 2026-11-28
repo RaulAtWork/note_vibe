@@ -208,6 +208,10 @@
   font-size: 0.85em;
 }
 
+.sin-contexto {
+  color: var(--text-muted);
+}
+
 /* Calidad: las dos familias y su «escalera» de semitonos */
 .familias-intervalos {
   display: grid;

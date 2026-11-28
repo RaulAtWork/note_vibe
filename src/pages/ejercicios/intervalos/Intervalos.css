@@ -1,0 +1,90 @@
+/* Ejercicio «Reconocer el intervalo» (centro del MarcoEjercicio) */
+
+/* Botones de acción: Empezar, o Repetir intervalo / Siguiente */
+.intervalo-accion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.intervalo-accion button {
+  min-width: 160px;
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.intervalo-accion .intervalo-siguiente {
+  background: var(--links);
+  color: #fff;
+}
+
+/* Opciones de respuesta: abreviatura grande y nombre debajo */
+.intervalo-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.intervalo-opciones button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 110px;
+  margin: 0;
+  padding: 14px 10px 10px;
+}
+
+.intervalo-opcion-abreviatura {
+  font-size: 1.4em;
+  font-weight: 700;
+}
+
+.intervalo-opcion-nombre {
+  font-size: 0.75em;
+  color: var(--text-muted);
+}
+
+.intervalo-opciones button.correcta,
+.intervalo-opciones button.correcta:disabled,
+.intervalo-opciones button.incorrecta,
+.intervalo-opciones button.incorrecta:disabled {
+  color: #fff;
+  opacity: 1;
+}
+
+.intervalo-opciones button.correcta,
+.intervalo-opciones button.correcta:disabled {
+  background: var(--acierto);
+}
+
+.intervalo-opciones button.incorrecta,
+.intervalo-opciones button.incorrecta:disabled {
+  background: var(--fallo);
+}
+
+.intervalo-opciones button.correcta .intervalo-opcion-nombre,
+.intervalo-opciones button.incorrecta .intervalo-opcion-nombre {
+  color: #fff;
+}
+
+/* Reserva su altura aunque esté vacío, para que nada salte al responder */
+.intervalo-resultado {
+  min-height: 1.5em;
+  margin: 0;
+  font-weight: 600;
+}
+
+.intervalo-resultado.acierto {
+  color: var(--acierto);
+}
+
+.intervalo-resultado.fallo {
+  color: var(--fallo);
+}
+
+.intervalo-pentagrama {
+  width: 100%;
+  max-width: 260px;
+}

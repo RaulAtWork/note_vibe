@@ -1,5 +1,6 @@
-import { faDrum, faMusic, faStairs } from '@fortawesome/free-solid-svg-icons'
+import { faArrowsUpDown, faDrum, faMusic, faStairs } from '@fortawesome/free-solid-svg-icons'
 import TonalidadesGrados from './tonalidades-grados/TonalidadesGrados.jsx'
+import Intervalos from './intervalos/Intervalos.jsx'
 import DictadosMelodicos from './dictado-melodico/DictadosMelodicos.jsx'
 
 /*
@@ -16,6 +17,13 @@ export const EJERCICIOS = [
     descripcion: 'Practica las tonalidades y reconoce los grados de la escala.',
     icono: faStairs,
     componente: TonalidadesGrados,
+  },
+  {
+    id: 'intervalos',
+    titulo: 'Intervalos',
+    descripcion: 'Reconoce de oído la distancia entre dos notas.',
+    icono: faArrowsUpDown,
+    componente: Intervalos,
   },
   {
     id: 'dictado-melodico',
