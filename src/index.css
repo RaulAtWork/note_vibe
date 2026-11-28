@@ -187,9 +187,20 @@ body {
 }
 
 #root > header h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   margin: 0;
   font-weight: 700;
   text-transform: uppercase;
+}
+
+/* Número de versión, justo a la derecha del título */
+.header-version {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--footer-text);
 }
 
 /* El título del header es un enlace a Home */

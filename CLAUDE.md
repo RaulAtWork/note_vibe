@@ -32,7 +32,7 @@ App en español para estudiar teoría musical y piano (React 19 + Vite). Uso per
 
 - Rutas con **React Router** (`react-router`), definidas en `src/App.jsx`. El menú principal está en `src/components/Header.jsx` (array `SECCIONES`).
 - Cada sección es una página en `src/pages/<seccion>/`.
-- **Home** (`/`): página de inicio, no aparece en el menú; se llega desde el título «Note Vibe» del header. Cualquier ruta desconocida redirige a `/`.
+- **Home** (`/`): página de inicio con las novedades (changelog); no aparece en el menú; se llega desde el título «Note Vibe» del header. Cualquier ruta desconocida redirige a `/`.
 - **Teoría** (`/teoria/:temaId`): barra lateral con categorías (negrita) y temas (sangrados). El índice está en `src/pages/teoria/temas.js`; cada tema es un componente en `src/pages/teoria/temas/`. Para añadir un tema: crear el componente y registrarlo en `temas.js`.
 - **Ejercicios** (`/ejercicios`): rejilla de cards. El índice está en `src/pages/ejercicios/ejercicios.js` (id, título, descripción, icono de Font Awesome y `componente`). Cada card abre `/ejercicios/:ejercicioId`; si `componente` es `null` se muestra «en construcción». Un componente puede tener subrutas propias (`/ejercicios/:ejercicioId/*`).
 - **Tonalidades y grados** (`src/pages/ejercicios/tonalidades-grados/`): categorías; dentro de cada una, los ejercicios se agrupan por dificultad (Fácil, Normal, Avanzado, Experto, en ese orden) y cada grupo muestra sus cards en horizontal. Se definen en `ejercicios.js` de esa carpeta; los de tipo «adivinar-grado» solo necesitan `id`, `tonalidad` (o `'aleatoria'`: una al azar por serie), `grados` (índices 0 = I … 6 = VII), `nivel` y opcionalmente `octava` (4 por defecto; con 3 o menos el pentagrama usa clave de fa) u `octavas` (lista; cada pregunta usa una al azar). Al empezar la serie suena la cadencia I–IV–V–I (`cadenciaPerfecta` en `teoria.js`) y luego la nota; hay botones «Cadencia» y «Repetir nota».
@@ -43,6 +43,12 @@ App en español para estudiar teoría musical y piano (React 19 + Vite). Uso per
 - Los ejercicios se juegan en **series de intentos según el nivel**: 10 en fácil y 20 en normal, avanzado y experto (`INTENTOS_POR_NIVEL`; un ejercicio puede fijar otro con `intentos`). El número se muestra en cada fila de la lista y terminan con una pantalla de resultado.
 - **Progreso:** `src/progreso.js` guarda en `localStorage` solo las series completadas (`registrarSerie`): series, intentos, aciertos y mejor serie. Reiniciar o salir descarta la serie en curso.
 - `vercel.json` redirige todas las rutas a `index.html` (necesario para las rutas del SPA en Vercel).
+
+## Versiones y changelog
+
+- Versionado semántico con tres números **major.minor.patch** (p. ej. `0.1.0`). La versión está en `package.json` (campo `version`, también en `package-lock.json`) y se muestra en el header, a la derecha de «Note Vibe».
+- **Solo subir la versión cuando el usuario lo pida.** Antes de subirla, preguntarle siempre si es **major, minor o patch**.
+- Al subir la versión, añadir siempre una entrada al principio de `src/changelog.js` (versión, fecha y listas `nuevo`, `cambios`, `arreglos`) con lo cambiado desde la versión anterior. La página de inicio muestra la última versión y las anteriores plegadas.
 
 ## Desarrollo
 

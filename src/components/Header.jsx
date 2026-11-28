@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router'
 import FullscreenButton from './FullscreenButton.jsx'
+import { version } from '../../package.json'
 
 // Secciones del menú principal
 const SECCIONES = [
@@ -17,6 +18,9 @@ function Header() {
           </span>
           Note Vibe
         </Link>
+        <span className="header-version" title="Versión de Note Vibe">
+          v{version}
+        </span>
       </h1>
       <nav className="header-menu" aria-label="Menú principal">
         <ul>
