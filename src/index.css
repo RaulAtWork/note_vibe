@@ -58,6 +58,10 @@ var {
   --fondo-degradado-inicio: #f4f7fd;
   --fondo-degradado-fin: #fbf3f8;
   --fondo-lunar: rgba(70, 90, 150, 0.13);
+
+  /* Respuestas de los ejercicios */
+  --acierto: #2e9d4b;
+  --fallo: #d64545;
 }
 
 @media (prefers-color-scheme: dark) {

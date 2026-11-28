@@ -1,12 +1,9 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faArrowRight,
-  faFlagCheckered,
   faMusic,
   faPlay,
-  faRotateRight,
   faVolumeHigh,
 } from '@fortawesome/free-solid-svg-icons'
 import { tocarAcorde, tocarNota } from '../../../audio/piano.js'
@@ -19,9 +16,10 @@ import {
   nombreNota,
   tonalidadAleatoria,
 } from '../../../musica/teoria.js'
-import { porcentaje, registrarSerie } from '../../../progreso.js'
+import { registrarSerie } from '../../../progreso.js'
 import MarcoEjercicio from '../../../components/MarcoEjercicio.jsx'
 import Pentagrama from '../../../components/Pentagrama.jsx'
+import ResultadoSerie from '../../../components/ResultadoSerie.jsx'
 
 /*
  * Ejercicio «Adivinar el grado».
@@ -188,26 +186,13 @@ function AdivinarGrado({ ejercicio, volverA }) {
       puedeReiniciar={fase !== 'inicio'}
     >
       {fase === 'terminado' ? (
-        <div className="adivinar-grado-final">
-          <FontAwesomeIcon icon={faFlagCheckered} className="adivinar-grado-final-icono" />
-          <h3>Serie completada</h3>
-          <p className="adivinar-grado-final-nota">
-            {aciertos} / {totalIntentos}
-          </p>
-          {progreso && (
-            <p className="adivinar-grado-final-detalle">
-              Mejor serie: {progreso.mejor.aciertos} / {progreso.mejor.intentos} ·
-              Media: {porcentaje(progreso)} % en {progreso.series}{' '}
-              {progreso.series === 1 ? 'serie' : 'series'}
-            </p>
-          )}
-          <div className="adivinar-grado-final-acciones">
-            <button type="button" onClick={otraSerie}>
-              <FontAwesomeIcon icon={faRotateRight} /> Otra serie
-            </button>
-            <Link to={volverA}>Volver a la lista</Link>
-          </div>
-        </div>
+        <ResultadoSerie
+          aciertos={aciertos}
+          totalIntentos={totalIntentos}
+          progreso={progreso}
+          onOtraSerie={otraSerie}
+          volverA={volverA}
+        />
       ) : (
         <>
           <div className="adivinar-grado-accion">

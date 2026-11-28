@@ -42,3 +42,53 @@
 .pentagrama-nota.resaltada .pentagrama-subtexto {
   font-weight: 700;
 }
+
+.pentagrama-plica {
+  stroke: var(--text-bright);
+  stroke-width: 1.2;
+}
+
+.pentagrama-barra-corcheas {
+  fill: var(--text-bright);
+}
+
+/* Estado de una nota respondida en un ejercicio */
+.pentagrama-nota.correcta .pentagrama-glifo,
+.pentagrama-nota.correcta .pentagrama-texto {
+  fill: var(--acierto);
+}
+
+.pentagrama-barra-corcheas.correcta {
+  fill: var(--acierto);
+}
+
+.pentagrama-nota.correcta .pentagrama-plica {
+  stroke: var(--acierto);
+}
+
+.pentagrama-nota.incorrecta .pentagrama-glifo,
+.pentagrama-nota.incorrecta .pentagrama-texto {
+  fill: var(--fallo);
+}
+
+.pentagrama-barra-corcheas.incorrecta {
+  fill: var(--fallo);
+}
+
+.pentagrama-nota.incorrecta .pentagrama-plica {
+  stroke: var(--fallo);
+}
+
+/* Nota dada por el ejercicio (p. ej. la primera de un dictado) */
+.pentagrama-nota.dada .pentagrama-glifo,
+.pentagrama-nota.dada .pentagrama-texto {
+  fill: var(--text-muted);
+}
+
+.pentagrama-barra-corcheas.dada {
+  fill: var(--text-muted);
+}
+
+.pentagrama-nota.dada .pentagrama-plica {
+  stroke: var(--text-muted);
+}

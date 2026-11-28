@@ -1,5 +1,6 @@
-import { faEarListen, faStairs } from '@fortawesome/free-solid-svg-icons'
+import { faDrum, faMusic, faStairs } from '@fortawesome/free-solid-svg-icons'
 import TonalidadesGrados from './tonalidades-grados/TonalidadesGrados.jsx'
+import DictadosMelodicos from './dictado-melodico/DictadosMelodicos.jsx'
 
 /*
  * Índice de la sección Ejercicios: cada entrada es una card.
@@ -17,10 +18,17 @@ export const EJERCICIOS = [
     componente: TonalidadesGrados,
   },
   {
-    id: 'dictados',
-    titulo: 'Dictados',
-    descripcion: 'Escucha y escribe lo que oyes: entrena el oído.',
-    icono: faEarListen,
+    id: 'dictado-melodico',
+    titulo: 'Dictado melódico',
+    descripcion: 'Escucha una melodía y escribe sus notas.',
+    icono: faMusic,
+    componente: DictadosMelodicos,
+  },
+  {
+    id: 'dictado-ritmico',
+    titulo: 'Dictado rítmico',
+    descripcion: 'Escucha un ritmo y escribe sus figuras.',
+    icono: faDrum,
     componente: null,
   },
 ]

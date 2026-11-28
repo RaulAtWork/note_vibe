@@ -1,0 +1,36 @@
+/* Resultado al terminar la serie */
+.resultado-serie {
+  text-align: center;
+}
+
+.resultado-serie-icono {
+  font-size: 2.5rem;
+  color: var(--links);
+}
+
+.resultado-serie h3 {
+  margin: 12px 0 0;
+}
+
+.resultado-serie-nota {
+  margin: 8px 0;
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+
+.resultado-serie-detalle {
+  color: var(--text-muted);
+}
+
+.resultado-serie-acciones {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.resultado-serie-acciones button {
+  margin: 0;
+}

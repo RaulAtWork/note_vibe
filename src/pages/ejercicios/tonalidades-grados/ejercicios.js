@@ -1,4 +1,5 @@
 import { GRADOS_ROMANOS, TONALIDADES_MAYORES } from '../../../musica/teoria.js'
+import { INTENTOS_POR_NIVEL } from '../niveles.js'
 
 /*
  * Ejercicios de «Tonalidades y grados», agrupados por categorías.
@@ -20,14 +21,6 @@ function listaGrados(grados) {
   return romanos.length > 1
     ? `${romanos.slice(0, -1).join(', ')} y ${romanos.at(-1)}`
     : romanos[0]
-}
-
-// Número de preguntas por serie según el nivel, salvo que el ejercicio indique otro
-const INTENTOS_POR_NIVEL = {
-  facil: 10,
-  normal: 20,
-  avanzado: 20,
-  experto: 20,
 }
 
 function ejercicioAdivinarGrado({
