@@ -14,6 +14,9 @@ import './Pentagrama.css'
  *          haz: las corcheas seguidas con el mismo valor de `haz` se unen con
  *               una barra; sin `haz`, cada corchea lleva su corchete
  *          clase: clase CSS extra de la nota ('correcta' | 'incorrecta' | 'dada')
+ *          simultanea: suena a la vez que la nota anterior (intervalo armónico o
+ *                      acorde); se dibuja en su misma posición. Pensado para
+ *                      redondas: el texto conviene ponerlo en una sola de ellas
  *   resaltada: índice de la nota a resaltar (o null)
  *   clave: 'sol' (por defecto) o 'fa'
  *   compas: indicación de compás que se dibuja tras la clave (p. ej. '4/4')
@@ -37,6 +40,7 @@ const SEPARACION_NOTAS = 48
 
 // Plicas: media anchura de la cabeza, longitud y grosor de la barra de corcheas
 const MEDIA_CABEZA = 5.3
+const ANCHO_CABEZA = 13 // desplazamiento de la cabeza en una 2.ª simultánea
 const LONGITUD_PLICA = 35
 const GROSOR_BARRA = 5
 
@@ -86,17 +90,40 @@ function Pentagrama({
     return lineas
   }
 
+  // Hueco (posición horizontal) de cada nota: las simultáneas comparten el de
+  // la nota anterior
+  const huecoDe = []
+  notas.forEach((nota, i) => huecoDe.push(i === 0 ? 0 : huecoDe[i - 1] + (nota.simultanea ? 0 : 1)))
+  const barrasHuecos = barras.map((i) => huecoDe[i])
+
   // Posición horizontal de cada hueco: las barras de compás añaden medio hueco
   const xPrimera = X_PRIMERA_NOTA + (compas ? ANCHO_COMPAS : 0)
-  const huecos = Math.max(notas.length, minNotas, 1)
+  const huecos = Math.max((huecoDe.at(-1) ?? -1) + 1, minNotas, 1)
   const xDeHueco = []
   for (let i = 0, x = xPrimera; i < huecos; i++) {
     xDeHueco.push(x)
-    x += SEPARACION_NOTAS * (barras.includes(i) ? 1.5 : 1)
+    x += SEPARACION_NOTAS * (barrasHuecos.includes(i) ? 1.5 : 1)
   }
-  const xBarras = barras
+  const xBarras = barrasHuecos
     .filter((i) => i < huecos - 1)
     .map((i) => (xDeHueco[i] + xDeHueco[i + 1]) / 2)
+
+  // En notas simultáneas a distancia de 2.ª, la de arriba se desplaza a la
+  // derecha; si las dos llevan alteración cerca, la de arriba se aparta a la izquierda
+  const xNota = notas.map((nota, i) => {
+    const anterior = notas[i - 1]
+    const segunda = nota.simultanea && anterior && Math.abs(paso(nota) - paso(anterior)) === 1
+    return xDeHueco[huecoDe[i]] + (segunda ? ANCHO_CABEZA : 0)
+  })
+  const xAlteracion = notas.map((nota, i) => {
+    const anterior = notas[i - 1]
+    const choca =
+      nota.simultanea &&
+      anterior &&
+      anterior.alteracion !== 0 &&
+      Math.abs(paso(nota) - paso(anterior)) < 6
+    return xDeHueco[huecoDe[i]] - 11 - (choca ? 12 : 0)
+  })
 
   const ancho = xDeHueco.at(-1) + 35
   // Si hay notas muy agudas, el dibujo crece hacia arriba para que quepan
@@ -138,7 +165,7 @@ function Pentagrama({
       indices.forEach((i) => (plicas[i].extremo = y))
       return { desde, hasta, y, arriba }
     })
-  const xPlica = (i) => xDeHueco[i] + (plicas[i].arriba ? MEDIA_CABEZA : -MEDIA_CABEZA)
+  const xPlica = (i) => xNota[i] +(plicas[i].arriba ? MEDIA_CABEZA : -MEDIA_CABEZA)
 
   return (
     <svg
@@ -180,7 +207,7 @@ function Pentagrama({
       ))}
 
       {notas.map((nota, i) => {
-        const x = xDeHueco[i]
+        const x = xNota[i]
         const p = paso(nota)
         const y = yDePaso(p)
         const figura = nota.figura ?? 'redonda'
@@ -202,7 +229,7 @@ function Pentagrama({
             ))}
             {nota.alteracion !== 0 && (
               <text
-                x={x - 11}
+                x={xAlteracion[i]}
                 y={y}
                 fontSize={TAMANO_FUENTE}
                 textAnchor="end"

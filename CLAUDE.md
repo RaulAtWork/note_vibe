@@ -16,11 +16,11 @@ App en español para estudiar teoría musical y piano (React 19 + Vite). Uso per
 - Solo sobrescribir cuando haga falta: ajustes globales en `src/index.css`, y estilos de componentes en su propio CSS. Reutilizar las variables de water.css (`--background`, `--text-main`, `--links`, `--border`…) para respetar el tema claro/oscuro.
 - No modificar `src/styles/water.css` directamente.
 - Tipografía: **Poppins** para todo (`src/assets/fonts/`, pesos 400, 600 y 700, declarados con `@font-face` en `src/index.css`). Única excepción: símbolos musicales que Poppins no tiene (p. ej. la clave 𝄞).
-- Notación musical (pentagramas, claves, figuras, alteraciones): fuente **Bravura** (SMuFL, `src/assets/fonts/Bravura.woff2`, licencia OFL). Usar el componente `src/components/Pentagrama.jsx` (clave de sol o de fa con la prop `clave`; figuras redonda, blanca, negra y corchea, barras de compás e indicación de compás).
+- Notación musical (pentagramas, claves, figuras, alteraciones): fuente **Bravura** (SMuFL, `src/assets/fonts/Bravura.woff2`, licencia OFL). Usar el componente `src/components/Pentagrama.jsx` (clave de sol o de fa con la prop `clave`; figuras redonda, blanca, negra y corchea, barras de compás, indicación de compás y notas `simultanea` para intervalos armónicos y acordes).
 
 ## Música y sonido
 
-- `src/musica/teoria.js`: notas `{ letra, alteracion, octava }`, nombres en español, MIDI, tonalidades mayores y escalas correctamente escritas. Reutilizarlo en vez de duplicar lógica.
+- `src/musica/teoria.js`: notas `{ letra, alteracion, octava }`, nombres en español, MIDI, tonalidades mayores y escalas correctamente escritas; `parsearNota('Mi♭4')`; intervalos: `intervalo(a, b)` (número, calidad, semitonos, nombre y abreviatura «3.ª m») y `notaPorIntervalo(nota, numero, calidad, ascendente)`, que respetan la ortografía (Do–Re♯ es 2.ª A). Reutilizarlo en vez de duplicar lógica.
 - `src/audio/piano.js`: sonido de piano sintetizado con Web Audio (`tocarNota(midi)`, `tocarAcorde([...])`). Llamar siempre desde un evento del usuario.
 
 ## Iconos
