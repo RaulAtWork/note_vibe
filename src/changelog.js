@@ -12,7 +12,7 @@
  */
 export const CHANGELOG = [
   {
-    version: null,
+    version: '0.1.2',
     fecha: '2026-12-09',
     nuevo: [
       'Intervalos: tras responder, puedes pulsar cualquier intervalo para escucharlo desde la misma nota grave y verlo en el pentagrama.',
