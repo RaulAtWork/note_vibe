@@ -14,6 +14,8 @@ import './Pentagrama.css'
  *          haz: las corcheas seguidas con el mismo valor de `haz` se unen con
  *               una barra; sin `haz`, cada corchea lleva su corchete
  *          clase: clase CSS extra de la nota ('correcta' | 'incorrecta' | 'dada')
+ *          silencio: es un silencio de la figura indicada ('negra' o 'corchea');
+ *                    no necesita letra, alteración ni octava
  *          simultanea: suena a la vez que la nota anterior (intervalo armónico o
  *                      acorde); se dibuja en su misma posición. Pensado para
  *                      redondas: el texto conviene ponerlo en una sola de ellas
@@ -61,6 +63,10 @@ const GLIFOS = {
     negra: '',
     corchea: '',
   },
+  silencios: {
+    negra: '', // restQuarter
+    corchea: '', // rest8th
+  },
   corcheteArriba: '',
   corcheteAbajo: '',
   cifras: '', // timeSig0; las demás cifras van seguidas
@@ -91,6 +97,8 @@ function Pentagrama({
   const { pasoLineaInferior, pasoClave } = CLAVES[clave]
   const pasoLineaSuperior = pasoLineaInferior + 8
   const pasoLineaCentral = pasoLineaInferior + 4
+  // Los silencios se dibujan centrados en la línea central
+  const pasoDe = (nota) => (nota.silencio ? pasoLineaCentral : paso(nota))
   const yDePaso = (p) => Y_LINEA_INFERIOR - ((p - pasoLineaInferior) * ESPACIO) / 2
 
   function lineasAdicionales(p) {
@@ -127,7 +135,7 @@ function Pentagrama({
   // derecha; si las dos llevan alteración cerca, la de arriba se aparta a la izquierda
   const xNota = notas.map((nota, i) => {
     const anterior = notas[i - 1]
-    const segunda = nota.simultanea && anterior && Math.abs(paso(nota) - paso(anterior)) === 1
+    const segunda = nota.simultanea && anterior && Math.abs(pasoDe(nota) - pasoDe(anterior)) === 1
     return xDeHueco[huecoDe[i]] + (segunda ? ANCHO_CABEZA : 0)
   })
   const xAlteracion = notas.map((nota, i) => {
@@ -135,14 +143,14 @@ function Pentagrama({
     const choca =
       nota.simultanea &&
       anterior &&
-      anterior.alteracion !== 0 &&
-      Math.abs(paso(nota) - paso(anterior)) < 6
+      anterior.alteracion &&
+      Math.abs(pasoDe(nota) - pasoDe(anterior)) < 6
     return xDeHueco[huecoDe[i]] - 11 - (choca ? 12 : 0)
   })
 
   const ancho = anchoTotal ?? xDeHueco.at(-1) + MARGEN_FINAL
   // Si hay notas muy agudas, el dibujo crece hacia arriba para que quepan
-  const yMasAlta = Math.min(Y_LINEA_INFERIOR, ...notas.map((n) => yDePaso(paso(n))))
+  const yMasAlta = Math.min(Y_LINEA_INFERIOR, ...notas.map((n) => yDePaso(pasoDe(n))))
   const yInicio = Math.min(0, Math.floor(yMasAlta - 12))
   const lineas = [0, 1, 2, 3, 4].map((i) => Y_LINEA_INFERIOR - i * ESPACIO)
   const yLineaSuperior = lineas.at(-1)
@@ -151,14 +159,14 @@ function Pentagrama({
   // una barra comparten dirección y la barra queda horizontal.
   const plicas = notas.map((nota) => {
     const figura = nota.figura ?? 'redonda'
-    if (figura === 'redonda') return null
+    if (figura === 'redonda' || nota.silencio) return null
     const y = yDePaso(paso(nota))
     const arriba = paso(nota) < pasoLineaCentral
     return { arriba, extremo: arriba ? y - LONGITUD_PLICA : y + LONGITUD_PLICA, y, corchete: figura === 'corchea' }
   })
   const grupos = [] // [{ desde, hasta }] de corcheas unidas
   notas.forEach((nota, i) => {
-    if (nota.figura !== 'corchea' || nota.haz == null) return
+    if (nota.figura !== 'corchea' || nota.silencio || nota.haz == null) return
     const ultimo = grupos.at(-1)
     if (ultimo && ultimo.hasta === i - 1 && notas[i - 1].haz === nota.haz) ultimo.hasta = i
     else grupos.push({ desde: i, hasta: i })
@@ -234,13 +242,33 @@ function Pentagrama({
 
       {notas.map((nota, i) => {
         const x = xNota[i]
-        const p = paso(nota)
-        const y = yDePaso(p)
         const figura = nota.figura ?? 'redonda'
-        const plica = plicas[i]
         const clase = ['pentagrama-nota', i === resaltada && 'resaltada', nota.clase]
           .filter(Boolean)
           .join(' ')
+        if (nota.silencio) {
+          return (
+            <g key={i} className={clase}>
+              <text
+                x={x}
+                y={yDePaso(pasoLineaCentral)}
+                fontSize={TAMANO_FUENTE}
+                textAnchor="middle"
+                className="pentagrama-glifo"
+              >
+                {GLIFOS.silencios[figura]}
+              </text>
+              {nota.texto && (
+                <text x={x} y={112} textAnchor="middle" className="pentagrama-texto">
+                  {nota.texto}
+                </text>
+              )}
+            </g>
+          )
+        }
+        const p = paso(nota)
+        const y = yDePaso(p)
+        const plica = plicas[i]
         return (
           <g key={i} className={clase}>
             {lineasAdicionales(p).map((l) => (

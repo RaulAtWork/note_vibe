@@ -16,6 +16,17 @@ export const CHANGELOG = [
     fecha: '2026-12-09',
     nuevo: [
       'Intervalos: tras responder, puedes pulsar cualquier intervalo para escucharlo desde la misma nota grave y verlo en el pentagrama.',
+      'Dictado melódico: siete dictados nuevos de notas y ritmo en clave de sol y Do mayor, empezando siempre en el Do grave: tres fáciles (pentacordo y escala, por grados conjuntos y terceras), tres normales (pentatónica, silencios y saltos de hasta quinta justa) y uno avanzado (síncopas, contratiempos y saltos de hasta octava).',
+      'Dictado melódico: tempo propio de cada ejercicio: negra = 40 en los fáciles, 50 en los dos primeros normales y 60 en el último normal y el avanzado, que tienen 4 compases (escritos en dos líneas).',
+      'Silencios de negra y de corchea en el pentagrama y en los dictados.',
+      'Sección de Lectura rítmica (en construcción).',
+    ],
+    cambios: [
+      '«Lectura de partituras» pasa a llamarse «Lectura melódica».',
+      'Dictado melódico: se retiran los dictados anteriores y todos los ejercicios pasan a una sola categoría, «Clave de sol».',
+      'Dictado melódico: cada dictado es un solo intento; al comprobarlo se ve la corrección y el botón «Otro dictado».',
+      'Dictado melódico: los botones de nota ya no suenan al pulsarlos y se quita el botón «Nota inicial»; solo se pueden repetir la cadencia y la melodía.',
+      'Dictado melódico: antes de la melodía suena un solo clic de entrada en lugar de cuatro.',
     ],
   },
   {

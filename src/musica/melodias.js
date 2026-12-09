@@ -9,17 +9,24 @@ import { escalaMayor } from './teoria.js'
  *
  * Un ritmo es una lista de figuras { figura, duracion, haz? } con la
  * duración en corcheas (corchea 1, negra 2, blanca 4). Las corcheas que
- * forman un tiempo comparten `haz` (se dibujan unidas por una barra).
+ * forman un tiempo comparten `haz` (se dibujan unidas por una barra). Los
+ * silencios llevan `silencio: true` (de negra o de corchea).
  */
 
 // Grados del acorde de tónica (I, III, V), módulo 7
 const NOTAS_ACORDE_TONICA = [0, 2, 4]
+
+// Semitonos de cada grado de la escala mayor sobre la tónica
+const SEMITONOS_GRADO = [0, 2, 4, 5, 7, 9, 11]
 
 // Peso de cada intervalo (en pasos de escala): los saltos pequeños son más frecuentes
 const PESOS_INTERVALO = { 1: 5, 2: 3, 3: 2, 4: 1.5, 5: 1, 7: 1 }
 
 /** Grado (0..6) de un paso de escala. */
 export const gradoDePaso = (paso) => ((paso % 7) + 7) % 7
+
+// Semitonos de un paso de escala (mayor) respecto a la tónica
+const semitonosDePaso = (paso) => 12 * Math.floor(paso / 7) + SEMITONOS_GRADO[gradoDePaso(paso)]
 
 /** Nota { letra, alteracion, octava } de un paso de escala en una tonalidad mayor. */
 export function notaDePaso(tonalidad, octavaTonica, paso) {
@@ -45,8 +52,11 @@ function elegirConPeso(opciones, peso) {
  * @param {number} opciones.notas Número de notas
  * @param {[number, number]} opciones.rango Paso más grave y más agudo
  * @param {number} opciones.saltoMax Intervalo máximo en pasos (1 = grados conjuntos,
- *                 2 = terceras, 3 = cuartas, 4 = quintas, 5 = sextas, 7 = octava;
- *                 la séptima nunca se usa)
+ *                 2 = terceras, 3 = cuartas, 4 = quintas, 5 = sextas, 6 = séptimas,
+ *                 7 = octava; la séptima solo con `septimas`)
+ * @param {number[]} [opciones.grados] Grados (0..6) que se pueden usar (todos por defecto)
+ * @param {boolean} [opciones.septimas] Permite saltos de séptima
+ * @param {boolean} [opciones.evitarTritono] Sin 4.ª aumentada ni 5.ª disminuida (Fa–Si, Si–Fa)
  * @param {number[]} [opciones.inicio=[0]] Pasos con los que puede empezar
  * @param {number[]} [opciones.final] Grados (0..6) en los que debe terminar
  * @param {boolean} [opciones.arpegio] Los saltos solo se hacen entre notas del acorde de tónica
@@ -60,6 +70,9 @@ export function generarMelodia({
   notas,
   rango: [min, max],
   saltoMax,
+  grados,
+  septimas = false,
+  evitarTritono = false,
   inicio = [0],
   final,
   arpegio = false,
@@ -74,7 +87,9 @@ export function generarMelodia({
     let candidatos = []
     for (let p = min; p <= max; p++) {
       const d = Math.abs(p - anterior)
-      if (d === 0 || d === 6 || d > saltoMax) continue
+      if (d === 0 || (d === 6 && !septimas) || d > saltoMax) continue
+      if (grados && !grados.includes(gradoDePaso(p))) continue
+      if (evitarTritono && Math.abs(semitonosDePaso(p) - semitonosDePaso(anterior)) === 6) continue
       if (arpegio && d >= 2 && !(enAcorde(anterior) && enAcorde(p))) continue
       candidatos.push(p)
     }
@@ -124,20 +139,25 @@ export const FIGURAS = {
 
 /**
  * Añade `haz` a las corcheas que forman un tiempo completo (dos corcheas
- * seguidas empezando en un tiempo), para dibujarlas unidas.
- * @param {string[]} figuras Nombres de figura de FIGURAS
- * @returns {{ figura: string, duracion: number, haz?: number }[]}
+ * seguidas empezando en un tiempo), para dibujarlas unidas. Las corcheas
+ * sueltas (síncopas, contratiempos, junto a un silencio) llevan corchete.
+ * @param {(string | { figura: string, silencio?: boolean })[]} figuras Nombres de
+ *        figura de FIGURAS, u objetos con la figura y si es un silencio
+ * @returns {{ figura: string, duracion: number, haz?: number, silencio?: true }[]}
  */
 export function agruparCorcheas(figuras) {
   let posicion = 0
-  const resultado = figuras.map((figura) => {
+  const resultado = figuras.map((f) => {
+    const { figura, silencio } = typeof f === 'string' ? { figura: f } : f
     const elemento = { figura, duracion: FIGURAS[figura].duracion, posicion }
+    if (silencio) elemento.silencio = true
     posicion += elemento.duracion
     return elemento
   })
+  const esCorchea = (e) => e?.figura === 'corchea' && !e.silencio
   resultado.forEach((e, i) => {
     const siguiente = resultado[i + 1]
-    if (e.figura === 'corchea' && e.posicion % 2 === 0 && siguiente?.figura === 'corchea') {
+    if (esCorchea(e) && e.posicion % 2 === 0 && esCorchea(siguiente)) {
       e.haz = e.posicion
       siguiente.haz = e.posicion
     }
@@ -160,35 +180,75 @@ export function finalesDeCompas(duraciones, duracionCompas) {
   return finales
 }
 
+const NOTA = (figura) => ({ figura })
+const SILENCIO = (figura) => ({ figura, silencio: true })
+
 /**
- * Ritmo al azar en 4/4 con negras, blancas y parejas de corcheas.
- * La blanca empieza siempre en el 1.º o 3.º tiempo, y el último tiempo es
- * una negra o una blanca para que la melodía «cierre».
+ * Ritmo al azar en 4/4 con negras, blancas y parejas de corcheas, y
+ * opcionalmente silencios, síncopas y contratiempos.
+ * La blanca empieza siempre en el 1.º o 3.º tiempo; el último tiempo es una
+ * negra, una blanca o un silencio de negra para que la melodía «cierre», y
+ * nunca se empieza con un silencio.
  * @param {number} compases
- * @param {number} [maxNotas=10]
- * @param {object} [figurasPermitidas] Figuras que pueden salir además de la negra
- * @param {boolean} [figurasPermitidas.corcheas=true]
- * @param {boolean} [figurasPermitidas.blancas=true]
+ * @param {number} [maxNotas=10] Máximo de elementos (notas y silencios)
+ * @param {object} [opciones] Figuras que pueden salir además de la negra
+ * @param {boolean} [opciones.corcheas=true] Parejas de corcheas en un tiempo
+ * @param {boolean} [opciones.blancas=true]
+ * @param {boolean} [opciones.silencios=false] Silencio de negra, y corchea + silencio de corchea
+ * @param {boolean} [opciones.sincopas=false] Corchea–negra–corchea (en el 1.º o 3.º tiempo)
+ * @param {boolean} [opciones.contratiempos=false] Silencio de corchea + corchea
+ * @param {number} [opciones.minSonidos=1] Mínimo de notas (sin contar silencios)
  */
-export function generarRitmo(compases, maxNotas = 10, { corcheas = true, blancas = true } = {}) {
+export function generarRitmo(
+  compases,
+  maxNotas = 10,
+  {
+    corcheas = true,
+    blancas = true,
+    silencios = false,
+    sincopas = false,
+    contratiempos = false,
+    minSonidos = 1,
+  } = {},
+) {
   for (;;) {
     const figuras = []
     for (let c = 0; c < compases; c++) {
       const ultimoCompas = c === compases - 1
       let tiempo = 0
       while (tiempo < 4) {
-        const opciones = [{ figuras: ['negra'], tiempos: 1, peso: 3 }]
-        if (corcheas && !(ultimoCompas && tiempo === 3)) {
-          opciones.push({ figuras: ['corchea', 'corchea'], tiempos: 1, peso: 2.5 })
+        const alPrincipio = c === 0 && tiempo === 0
+        // Último tiempo de la melodía: solo figuras que «cierran»
+        const alFinal = ultimoCompas && tiempo === 3
+        const opciones = [{ figuras: [NOTA('negra')], tiempos: 1, peso: 3 }]
+        if (corcheas && !alFinal) {
+          opciones.push({ figuras: [NOTA('corchea'), NOTA('corchea')], tiempos: 1, peso: 2.5 })
         }
         if (blancas && tiempo % 2 === 0) {
-          opciones.push({ figuras: ['blanca'], tiempos: 2, peso: 1.5 })
+          opciones.push({ figuras: [NOTA('blanca')], tiempos: 2, peso: 1.5 })
+        }
+        if (silencios && !alPrincipio) {
+          opciones.push({ figuras: [SILENCIO('negra')], tiempos: 1, peso: 0.8 })
+        }
+        if (silencios && !alFinal) {
+          opciones.push({ figuras: [NOTA('corchea'), SILENCIO('corchea')], tiempos: 1, peso: 0.6 })
+        }
+        if (contratiempos && !alPrincipio && !alFinal) {
+          opciones.push({ figuras: [SILENCIO('corchea'), NOTA('corchea')], tiempos: 1, peso: 0.8 })
+        }
+        if (sincopas && tiempo % 2 === 0 && !(ultimoCompas && tiempo === 2)) {
+          opciones.push({
+            figuras: [NOTA('corchea'), NOTA('negra'), NOTA('corchea')],
+            tiempos: 2,
+            peso: 0.8,
+          })
         }
         const elegida = elegirConPeso(opciones, (o) => o.peso)
         figuras.push(...elegida.figuras)
         tiempo += elegida.tiempos
       }
     }
-    if (figuras.length <= maxNotas) return agruparCorcheas(figuras)
+    const sonidos = figuras.filter((f) => !f.silencio).length
+    if (figuras.length <= maxNotas && sonidos >= minSonidos) return agruparCorcheas(figuras)
   }
 }

@@ -1,6 +1,6 @@
 /* Ejercicio «Dictado melódico» (centro del MarcoEjercicio) */
 
-/* Botones de acción: Empezar, o Cadencia / Repetir melodía / Nota inicial / Siguiente */
+/* Botones de acción: Empezar, o Cadencia / Repetir melodía / Mi respuesta / Otro dictado */
 .dictado-accion {
   display: flex;
   flex-wrap: wrap;
@@ -21,6 +21,9 @@
 }
 
 .dictado-pentagrama {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   width: 100%;
 }
 
@@ -76,6 +79,17 @@
   position: relative;
   top: 8px;
   margin-top: -14px;
+}
+
+/* Silencios: se añaden directamente al pulsarlos (no llevan nota) */
+.dictado-figuras .dictado-silencio {
+  border-left: 3px solid var(--border);
+}
+
+.dictado-figura-glifo.silencio {
+  /* Los silencios están centrados en la línea base: menos desplazamiento */
+  top: 0;
+  margin-top: 0;
 }
 
 .dictado-teclas button {

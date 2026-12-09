@@ -24,7 +24,8 @@ function CardEjercicio({ ejercicio, rutaBase }) {
       <span className="card-ejercicio-descripcion">{ejercicio.descripcion}</span>
       <span className="card-ejercicio-pie">
         <span className="card-ejercicio-intentos">
-          {ejercicio.etiqueta ?? `${ejercicio.intentos} intentos`}
+          {ejercicio.etiqueta ??
+            `${ejercicio.intentos} ${ejercicio.intentos === 1 ? 'intento' : 'intentos'}`}
         </span>
         {ejercicio.intentos != null && (
           <span className="card-ejercicio-progreso">

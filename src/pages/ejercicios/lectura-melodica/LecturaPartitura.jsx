@@ -19,7 +19,7 @@ import MarcoEjercicio from '../../../components/MarcoEjercicio.jsx'
 import Pentagrama from '../../../components/Pentagrama.jsx'
 
 /*
- * Ejercicio «Lectura de partituras» (sin corrección).
+ * Ejercicio «Lectura melódica» (sin corrección).
  *
  * Se genera una partitura al azar en 4/4. Al pulsar «Comenzar» suena un
  * compás de entrada (cuatro clics) y una barra recorre las notas al tempo

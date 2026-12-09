@@ -3,11 +3,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faArrowRight,
   faCheck,
-  faCircleDot,
   faDeleteLeft,
   faHeadphones,
   faMusic,
   faPlay,
+  faRotateRight,
   faVolumeHigh,
 } from '@fortawesome/free-solid-svg-icons'
 import { tocarAcorde, tocarNota } from '../../../audio/piano.js'
@@ -40,25 +40,37 @@ import ResultadoSerie from '../../../components/ResultadoSerie.jsx'
  * Al empezar la serie suena la cadencia I–IV–V–I para situar la tonalidad y
  * después la melodía; en las siguientes preguntas solo suena la melodía. La
  * primera nota se da escrita y el usuario escribe el resto pulsando los
- * botones de las notas de la escala (cada botón suena al pulsarlo). Con
+ * botones de las notas de la escala (los botones no suenan: solo se puede
+ * volver a oír la cadencia y la melodía). Con
  * «Comprobar» se corrige: la melodía cuenta como acierto si todas las notas
  * son correctas.
  *
  * Si el ejercicio tiene `ritmo`, la melodía va en 4/4 con negras, blancas y
- * corcheas, suena precedida de cuatro clics de entrada, y hay que elegir
- * también la figura de cada nota.
+ * corcheas (y, según el ejercicio, silencios, síncopas y contratiempos), suena
+ * al tempo indicado precedida de un clic de entrada, y hay que elegir
+ * también la figura de cada nota. Los silencios se escriben con sus propios
+ * botones.
+ *
+ * Las melodías de más de dos compases se escriben en líneas de dos compases.
+ * Con un solo intento (lo normal en los dictados), tras comprobar se ve la
+ * corrección y el botón «Otro dictado»; no hay pantalla de resultado.
  *
  * La configuración de cada ejercicio está en ./ejercicios.js.
  */
 
 const SEGUNDOS_POR_ACORDE = 1
 const DURACION_CADENCIA = 4 * SEGUNDOS_POR_ACORDE + 0.6
-const SEGUNDOS_POR_NEGRA = 0.7
-const SEGUNDOS_POR_CORCHEA = SEGUNDOS_POR_NEGRA / 2
+const PPM_POR_DEFECTO = 86 // tempo si el ejercicio no indica `ritmo.ppm`
 const CORCHEAS_POR_COMPAS = 8 // 4/4
+const COMPASES_POR_LINEA = 2
+const CORCHEAS_POR_LINEA = CORCHEAS_POR_COMPAS * COMPASES_POR_LINEA
+const MAX_ELEMENTOS_POR_LINEA = 10 // notas y silencios como máximo en cada línea
+const MIN_SONIDOS_POR_COMPAS = 2 // notas (sin silencios) como mínimo, de media por compás
 
-// Glifos de Bravura de las figuras completas (con plica), para los botones
+// Glifos de Bravura de las figuras completas (con plica) y de los silencios, para los botones
 const GLIFOS_FIGURA = { corchea: '', negra: '', blanca: '' }
+const GLIFOS_SILENCIO = { negra: '', corchea: '' }
+const NOMBRES_SILENCIO = { negra: 'Silencio de negra', corchea: 'Silencio de corchea' }
 
 function elegirTonalidad(tonalidad) {
   if (tonalidad === 'aleatoria') return tonalidadAleatoria()
@@ -67,15 +79,47 @@ function elegirTonalidad(tonalidad) {
   return TONALIDADES_MAYORES.find((t) => t.id === id)
 }
 
+// Reparte una lista { figura } en líneas de COMPASES_POR_LINEA compases:
+// [{ desde, hasta }] índices de cada línea (vacía si aún no tiene nada)
+function lineasDe(entradas, numLineas) {
+  const lineas = Array.from({ length: numLineas }, () => null)
+  let posicion = 0
+  entradas.forEach((e, i) => {
+    const l = Math.floor(posicion / CORCHEAS_POR_LINEA)
+    if (lineas[l]) lineas[l].hasta = i + 1
+    else lineas[l] = { desde: i, hasta: i + 1 }
+    posicion += FIGURAS[e.figura].duracion
+  })
+  return lineas.map((l) => l ?? { desde: entradas.length, hasta: entradas.length })
+}
+
+// Ritmo al azar con como mucho MAX_ELEMENTOS_POR_LINEA notas y silencios por línea
+function nuevoRitmo({ compases, ...opciones }) {
+  const numLineas = Math.ceil(compases / COMPASES_POR_LINEA)
+  for (;;) {
+    const ritmo = generarRitmo(compases, MAX_ELEMENTOS_POR_LINEA * numLineas, {
+      minSonidos: MIN_SONIDOS_POR_COMPAS * compases,
+      ...opciones,
+    })
+    const lineas = lineasDe(ritmo, numLineas)
+    if (lineas.every(({ desde, hasta }) => hasta - desde <= MAX_ELEMENTOS_POR_LINEA)) return ritmo
+  }
+}
+
 function nuevaPregunta(ejercicio, anterior) {
-  const ritmo = ejercicio.ritmo ? generarRitmo(ejercicio.ritmo.compases) : null
+  const ritmo = ejercicio.ritmo
+    ? nuevoRitmo(ejercicio.ritmo)
+    : Array.from({ length: ejercicio.melodia.notas }, () => ({ figura: 'negra' }))
   const pasos = generarMelodia({
     ...ejercicio.melodia,
-    notas: ritmo ? ritmo.length : ejercicio.melodia.notas,
-    evitar: anterior?.map((e) => e.paso),
+    notas: ritmo.filter((f) => !f.silencio).length,
+    evitar: anterior?.filter((e) => !e.silencio).map((e) => e.paso),
   })
-  // Lista de notas { paso, figura }
-  return pasos.map((paso, i) => ({ paso, figura: ritmo ? ritmo[i].figura : 'negra' }))
+  // Lista de notas { paso, figura } y silencios { paso: null, figura, silencio: true }
+  let n = 0
+  return ritmo.map(({ figura, silencio }) =>
+    silencio ? { paso: null, figura, silencio: true } : { paso: pasos[n++], figura },
+  )
 }
 
 const duracion = (entradas) => entradas.reduce((s, e) => s + FIGURAS[e.figura].duracion, 0)
@@ -87,21 +131,29 @@ function tocarCadencia(tonalidad) {
   )
 }
 
-// Toca una melodía; con `claqueta`, antes suenan cuatro clics (un compás de 4/4)
-function tocarMelodia(tonalidad, octava, entradas, { retraso = 0, claqueta = false } = {}) {
+// Toca una melodía al tempo `ppm`; con `claqueta`, antes suena un clic y la
+// melodía empieza un pulso después. Los silencios solo dejan pasar su tiempo.
+function tocarMelodia(
+  tonalidad,
+  octava,
+  entradas,
+  { retraso = 0, claqueta = false, ppm = PPM_POR_DEFECTO } = {},
+) {
+  const segundosPorNegra = 60 / ppm
+  const segundosPorCorchea = segundosPorNegra / 2
   let t = retraso
   if (claqueta) {
-    for (let i = 0; i < 4; i++) {
-      tocarNota(i === 0 ? 96 : 91, { retraso: t, duracion: 0.05, volumen: 0.35 })
-      t += SEGUNDOS_POR_NEGRA
-    }
+    tocarNota(96, { retraso: t, duracion: 0.05, volumen: 0.35 })
+    t += segundosPorNegra
   }
-  entradas.forEach(({ paso, figura }) => {
-    const segundos = FIGURAS[figura].duracion * SEGUNDOS_POR_CORCHEA
-    tocarNota(midiDeNota(notaDePaso(tonalidad, octava, paso)), {
-      retraso: t,
-      duracion: segundos * 0.9,
-    })
+  entradas.forEach(({ paso, figura, silencio }) => {
+    const segundos = FIGURAS[figura].duracion * segundosPorCorchea
+    if (!silencio) {
+      tocarNota(midiDeNota(notaDePaso(tonalidad, octava, paso)), {
+        retraso: t,
+        duracion: segundos * 0.9,
+      })
+    }
     t += segundos
   })
 }
@@ -111,6 +163,11 @@ function DictadoMelodico({ ejercicio, volverA }) {
   const totalIntentos = ejercicio.intentos
   const variasTonalidades = ejercicio.tonalidad === 'aleatoria' || Array.isArray(ejercicio.tonalidad)
   const duracionTotal = ritmo ? ritmo.compases * CORCHEAS_POR_COMPAS : null
+  const ppm = ritmo?.ppm ?? PPM_POR_DEFECTO
+  const numLineas = ritmo ? Math.ceil(ritmo.compases / COMPASES_POR_LINEA) : 1
+  const unSoloIntento = totalIntentos === 1
+  // Opciones para tocar la melodía completa (claqueta solo con ritmo)
+  const comoMelodia = { claqueta: Boolean(ritmo), ppm }
 
   const [tonalidad, setTonalidad] = useState(() => elegirTonalidad(ejercicio.tonalidad))
   // 'inicio' | 'pregunta' | 'respondida' | 'terminado'
@@ -137,7 +194,10 @@ function DictadoMelodico({ ejercicio, volverA }) {
   }
 
   const notaCorrecta = (e, i) =>
-    solucion[i] && e.paso === solucion[i].paso && (!ritmo || e.figura === solucion[i].figura)
+    solucion[i] &&
+    Boolean(e.silencio) === Boolean(solucion[i].silencio) &&
+    e.paso === solucion[i].paso &&
+    (!ritmo || e.figura === solucion[i].figura)
   const acertada =
     fase === 'respondida' &&
     respuesta.length === solucion.length &&
@@ -152,8 +212,8 @@ function DictadoMelodico({ ejercicio, volverA }) {
     setFase('pregunta')
     if (conCadencia) tocarCadencia(t)
     tocarMelodia(t, octava, nueva, {
+      ...comoMelodia,
       retraso: conCadencia ? DURACION_CADENCIA : 0,
-      claqueta: Boolean(ritmo),
     })
   }
 
@@ -185,8 +245,12 @@ function DictadoMelodico({ ejercicio, volverA }) {
     if (fase !== 'pregunta' || completa) return
     const f = ritmo ? figura : 'negra'
     if (ritmo && !cabe(f)) return
-    tocarNota(midiDeNota(notaDePaso(tonalidad, octava, paso)), { duracion: 0.8 })
     setRespuesta([...respuesta, { paso, figura: f }])
+  }
+
+  function anadirSilencio(f) {
+    if (fase !== 'pregunta' || completa || !cabe(f)) return
+    setRespuesta([...respuesta, { paso: null, figura: f, silencio: true }])
   }
 
   function borrarNota() {
@@ -207,8 +271,9 @@ function DictadoMelodico({ ejercicio, volverA }) {
 
   // Notas para el pentagrama a partir de una lista { paso, figura }
   function paraPentagrama(entradas, { clases = [], conGrados = false } = {}) {
-    const agrupadas = agruparCorcheas(entradas.map((e) => e.figura))
+    const agrupadas = agruparCorcheas(entradas)
     return entradas.map((e, i) => {
+      if (e.silencio) return { silencio: true, figura: e.figura, clase: clases[i] }
       const nota = notaDePaso(tonalidad, octava, e.paso)
       return {
         ...nota,
@@ -230,25 +295,48 @@ function DictadoMelodico({ ejercicio, volverA }) {
       : []
 
   const clave = octava <= 3 ? 'fa' : 'sol'
-  // Ancho reservado del pentagrama: el número de notas (o el máximo, con ritmo)
-  const huecos = ritmo ? 10 : ejercicio.melodia.notas
+  // Ancho reservado de cada línea: el número de notas (o el máximo, con ritmo)
+  const huecos = ritmo ? MAX_ELEMENTOS_POR_LINEA : ejercicio.melodia.notas
   const estiloPentagrama = { maxWidth: `${(huecos * 48 + 130) * 1.25}px` }
+
+  // Melodía en una o varias líneas de pentagrama (la indicación de compás, solo en la primera)
+  function partitura(entradas, opciones) {
+    const notas = paraPentagrama(entradas, opciones)
+    const lineas = ritmo ? lineasDe(entradas, numLineas) : [{ desde: 0, hasta: entradas.length }]
+    return (
+      <div className="dictado-pentagrama" style={estiloPentagrama}>
+        {lineas.map(({ desde, hasta }, l) => (
+          <Pentagrama
+            key={l}
+            clave={clave}
+            compas={ritmo && l === 0 ? '4/4' : null}
+            notas={notas.slice(desde, hasta)}
+            barras={barrasDe(entradas.slice(desde, hasta))}
+            minNotas={huecos}
+          />
+        ))}
+      </div>
+    )
+  }
 
   const clasesRespuesta = respuesta.map((e, i) =>
     i === 0 ? 'dada' : fase === 'respondida' ? (notaCorrecta(e, i) ? 'correcta' : 'incorrecta') : undefined,
   )
 
   // Botones de las notas de la escala dentro del rango del ejercicio
+  // (solo los grados permitidos, si el ejercicio los limita)
   const [pasoMin, pasoMax] = ejercicio.melodia.rango
+  const { grados } = ejercicio.melodia
   const teclas = []
   for (let paso = pasoMin; paso <= pasoMax; paso++) {
+    if (grados && !grados.includes(gradoDePaso(paso))) continue
     const nota = notaDePaso(tonalidad, octava, paso)
     teclas.push({ paso, nota, nombre: nombreNota(nota) })
   }
   const nombreRepetido = (nombre) => teclas.filter((t) => t.nombre === nombre).length > 1
 
   const notasEnTexto = ritmo
-    ? `una melodía de ${ritmo.compases} compases en 4/4 (antes suenan cuatro clics de entrada)`
+    ? `una melodía de ${ritmo.compases} compases en 4/4 a negra = ${ppm} (antes suena un clic de entrada)`
     : `una melodía de ${ejercicio.melodia.notas} notas`
 
   const instrucciones = (
@@ -256,7 +344,9 @@ function DictadoMelodico({ ejercicio, volverA }) {
       {variasTonalidades ? 'Tonalidad de esta serie' : 'Tonalidad'}:{' '}
       <strong>{tonalidad.nombre}</strong>. Escucha la cadencia I–IV–V–I y {notasEnTexto}. La
       primera nota ya está escrita:{' '}
-      {ritmo ? 'escribe la figura y la nota de cada sonido.' : 'escribe el resto.'}
+      {ritmo
+        ? `escribe la figura y la nota de cada sonido${ritmo.silencios ? ', y los silencios' : ''}.`
+        : 'escribe el resto.'}
     </>
   )
 
@@ -295,48 +385,40 @@ function DictadoMelodico({ ejercicio, volverA }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => tocarMelodia(tonalidad, octava, solucion, { claqueta: Boolean(ritmo) })}
+                  onClick={() => tocarMelodia(tonalidad, octava, solucion, comoMelodia)}
                 >
                   <FontAwesomeIcon icon={faVolumeHigh} /> Repetir melodía
-                </button>
-                <button type="button" onClick={() => tocarMelodia(tonalidad, octava, solucion.slice(0, 1))}>
-                  <FontAwesomeIcon icon={faCircleDot} /> Nota inicial
                 </button>
               </>
             )}
             {fase === 'respondida' && (
               <button
                 type="button"
-                onClick={() => tocarMelodia(tonalidad, octava, respuesta, { claqueta: Boolean(ritmo) })}
+                onClick={() => tocarMelodia(tonalidad, octava, respuesta, comoMelodia)}
               >
                 <FontAwesomeIcon icon={faHeadphones} /> Mi respuesta
               </button>
             )}
-            {fase === 'respondida' && (
-              <button
-                type="button"
-                className="dictado-siguiente"
-                onClick={() =>
-                  numero < totalIntentos ? preguntar(numero + 1) : setFase('terminado')
-                }
-              >
-                {numero < totalIntentos ? 'Siguiente' : 'Ver resultado'}{' '}
-                <FontAwesomeIcon icon={faArrowRight} />
-              </button>
-            )}
+            {fase === 'respondida' &&
+              (unSoloIntento ? (
+                <button type="button" className="dictado-siguiente" onClick={otraSerie}>
+                  <FontAwesomeIcon icon={faRotateRight} /> Otro dictado
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="dictado-siguiente"
+                  onClick={() =>
+                    numero < totalIntentos ? preguntar(numero + 1) : setFase('terminado')
+                  }
+                >
+                  {numero < totalIntentos ? 'Siguiente' : 'Ver resultado'}{' '}
+                  <FontAwesomeIcon icon={faArrowRight} />
+                </button>
+              ))}
           </div>
 
-          {hayPregunta && (
-            <div className="dictado-pentagrama" style={estiloPentagrama}>
-              <Pentagrama
-                clave={clave}
-                compas={ritmo ? '4/4' : null}
-                notas={paraPentagrama(respuesta, { clases: clasesRespuesta })}
-                barras={barrasDe(respuesta)}
-                minNotas={huecos}
-              />
-            </div>
-          )}
+          {hayPregunta && partitura(respuesta, { clases: clasesRespuesta })}
 
           {fase === 'respondida' && (
             <p className={`dictado-resultado ${acertada ? 'acierto' : 'fallo'}`} role="status">
@@ -344,17 +426,7 @@ function DictadoMelodico({ ejercicio, volverA }) {
             </p>
           )}
 
-          {fase === 'respondida' && !acertada && (
-            <div className="dictado-pentagrama" style={estiloPentagrama}>
-              <Pentagrama
-                clave={clave}
-                compas={ritmo ? '4/4' : null}
-                notas={paraPentagrama(solucion, { conGrados: true })}
-                barras={barrasDe(solucion)}
-                minNotas={huecos}
-              />
-            </div>
-          )}
+          {fase === 'respondida' && !acertada && partitura(solucion, { conGrados: true })}
 
           {fase === 'pregunta' && (
             <div className="dictado-entrada">
@@ -376,6 +448,22 @@ function DictadoMelodico({ ejercicio, volverA }) {
                       {FIGURAS[f].nombre}
                     </button>
                   ))}
+                  {ritmo.silencios &&
+                    ['corchea', 'negra'].map((f) => (
+                      <button
+                        key={`silencio-${f}`}
+                        type="button"
+                        className="dictado-silencio"
+                        disabled={fase !== 'pregunta' || completa || !cabe(f)}
+                        onClick={() => anadirSilencio(f)}
+                        title={`Añadir un ${NOMBRES_SILENCIO[f].toLowerCase()}`}
+                      >
+                        <span className="dictado-figura-glifo silencio" aria-hidden="true">
+                          {GLIFOS_SILENCIO[f]}
+                        </span>
+                        {NOMBRES_SILENCIO[f]}
+                      </button>
+                    ))}
                 </div>
               )}
 

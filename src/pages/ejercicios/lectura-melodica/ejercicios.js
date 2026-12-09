@@ -1,5 +1,5 @@
 /*
- * Ejercicios de «Lectura de partituras», agrupados por clave.
+ * Ejercicios de «Lectura melódica», agrupados por clave.
  * El `id` de cada ejercicio se usa en la URL.
  *
  * Son ejercicios sin corrección: aparece una partitura generada al azar y

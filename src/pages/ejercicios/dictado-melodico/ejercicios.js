@@ -1,5 +1,3 @@
-import { INTENTOS_POR_NIVEL } from '../niveles.js'
-
 /*
  * Ejercicios de «Dictado melódico», agrupados por categorías.
  * El `id` de cada ejercicio se usa en la URL y para guardar su progreso.
@@ -12,131 +10,107 @@ import { INTENTOS_POR_NIVEL } from '../niveles.js'
  *              azar por serie) o 'aleatoria'
  *   octava: octava de la tónica (4 por defecto; con 3 o menos, clave de fa)
  *   melodia: opciones de generarMelodia (salvo `notas` si hay ritmo):
- *            notas, rango, saltoMax, inicio, final, arpegio, minSaltos,
- *            resolverTendencias, incluir
- *   ritmo: si existe ({ compases }), la melodía lleva ritmo en 4/4 y hay que
- *          escribir también la figura de cada nota; si no, todas son negras
+ *            notas, rango, saltoMax, grados, septimas, evitarTritono, inicio,
+ *            final, arpegio, minSaltos, resolverTendencias, incluir
+ *   ritmo: si existe, la melodía lleva ritmo en 4/4 y hay que escribir también
+ *          la figura de cada nota; si no, todas son negras. Campos: compases,
+ *          ppm (tempo) y las opciones de generarRitmo (corcheas, blancas,
+ *          silencios, sincopas, contratiempos)
  *   nivel: 'facil' | 'normal' | 'avanzado' | 'experto'
- *   intentos: melodías por serie (opcional; por defecto según el nivel)
+ *   intentos: melodías por serie (opcional; por defecto 1: cada dictado es un
+ *             solo intento y termina al comprobarlo)
  */
 
-// Tonalidades mayores con hasta tres alteraciones
-const HASTA_TRES_ALTERACIONES = ['Do', 'Sol', 'Re', 'La', 'Fa', 'Si♭', 'Mi♭']
-
-function ejercicioDictado({ nivel, intentos = INTENTOS_POR_NIVEL[nivel], octava = 4, ...resto }) {
-  return { tipo: 'dictado-melodico', nivel, intentos, octava, ...resto }
+function ejercicioDictado({ nivel, intentos = 1, octava = 4, ...resto }) {
+  // En la card: compases y tempo en lugar del número de intentos
+  const etiqueta = resto.ritmo
+    ? `${resto.ritmo.compases} compases · negra = ${resto.ritmo.ppm}`
+    : undefined
+  return { tipo: 'dictado-melodico', nivel, intentos, octava, etiqueta, ...resto }
 }
 
+// Do, Re, Mi, Sol y La (grados I, II, III, V y VI)
+const PENTATONICA = [0, 1, 2, 4, 5]
+
+// Ritmo de los dictados: 2 compases de 4/4 a negra = 40 (los normales y el
+// avanzado cambian el tempo)
+const RITMO = { compases: 2, ppm: 40 }
+const CON_SILENCIOS = { ...RITMO, silencios: true }
+// Los dos últimos (normal y avanzado): 4 compases a negra = 60
+const CON_SILENCIOS_4_COMPASES = { ...CON_SILENCIOS, compases: 4, ppm: 60 }
+
+// Dictados en clave de sol: todos en Do mayor y empezando en el Do grave
+const CLAVE_SOL = [
+  ejercicioDictado({
+    id: 'dictado-sol-ritmo-pentacordo',
+    titulo: 'Pentacordo por grados conjuntos',
+    descripcion: 'De Do a Sol por grados conjuntos, con blancas, negras y corcheas.',
+    tonalidad: 'Do',
+    melodia: { rango: [0, 4], saltoMax: 1 },
+    ritmo: RITMO,
+    nivel: 'facil',
+  }),
+  ejercicioDictado({
+    id: 'dictado-sol-ritmo-pentacordo-terceras',
+    titulo: 'Pentacordo con terceras',
+    descripcion: 'De Do a Sol por grados conjuntos y terceras, con blancas, negras y corcheas.',
+    tonalidad: 'Do',
+    melodia: { rango: [0, 4], saltoMax: 2 },
+    ritmo: RITMO,
+    nivel: 'facil',
+  }),
+  ejercicioDictado({
+    id: 'dictado-sol-ritmo-escala-terceras',
+    titulo: 'Escala de Do con terceras',
+    descripcion: 'De Do a Do por grados conjuntos y terceras, con blancas, negras y corcheas.',
+    tonalidad: 'Do',
+    melodia: { rango: [0, 7], saltoMax: 2 },
+    ritmo: RITMO,
+    nivel: 'facil',
+  }),
+  ejercicioDictado({
+    id: 'dictado-sol-ritmo-pentatonica',
+    titulo: 'Pentatónica',
+    descripcion: 'Do, Re, Mi, Sol y La por grados conjuntos y terceras, con blancas, negras y corcheas.',
+    tonalidad: 'Do',
+    melodia: { rango: [0, 5], grados: PENTATONICA, saltoMax: 2 },
+    ritmo: { ...RITMO, ppm: 50 },
+    nivel: 'normal',
+  }),
+  ejercicioDictado({
+    id: 'dictado-sol-ritmo-pentatonica-silencios',
+    titulo: 'Pentatónica con silencios',
+    descripcion:
+      'Do, Re, Mi, Sol y La con saltos de hasta quinta justa, y silencios de negra y de corchea.',
+    tonalidad: 'Do',
+    melodia: { rango: [0, 5], grados: PENTATONICA, saltoMax: 4 },
+    ritmo: { ...CON_SILENCIOS, ppm: 50 },
+    nivel: 'normal',
+  }),
+  ejercicioDictado({
+    id: 'dictado-sol-ritmo-escala-silencios',
+    titulo: 'Escala de Do con silencios',
+    descripcion:
+      'De Do a Do con saltos de hasta quinta justa (sin Fa–Si), y silencios de negra y de corchea.',
+    tonalidad: 'Do',
+    melodia: { rango: [0, 7], saltoMax: 4, evitarTritono: true },
+    ritmo: CON_SILENCIOS_4_COMPASES,
+    nivel: 'normal',
+  }),
+  ejercicioDictado({
+    id: 'dictado-sol-ritmo-sincopas',
+    titulo: 'Síncopas y contratiempos',
+    descripcion:
+      'De Do a Do con saltos de hasta octava, silencios, síncopas y contratiempos.',
+    tonalidad: 'Do',
+    melodia: { rango: [0, 7], saltoMax: 7, septimas: true },
+    ritmo: { ...CON_SILENCIOS_4_COMPASES, sincopas: true, contratiempos: true },
+    nivel: 'avanzado',
+  }),
+]
+
 export const CATEGORIAS = [
-  {
-    id: 'notas',
-    nombre: 'Notas',
-    ejercicios: [
-      ejercicioDictado({
-        id: 'dictado-melodico-tres-notas',
-        titulo: 'Tres notas por grados conjuntos',
-        descripcion: 'Melodías de 3 notas con los grados I, II y III de Do mayor.',
-        tonalidad: 'Do',
-        melodia: { notas: 3, rango: [0, 2], saltoMax: 1, inicio: [0, 1, 2] },
-        nivel: 'facil',
-      }),
-      ejercicioDictado({
-        id: 'dictado-melodico-pentacordo',
-        titulo: 'Pentacordo',
-        descripcion: 'Melodías de 4 notas por grados conjuntos, del I al V de Do mayor.',
-        tonalidad: 'Do',
-        melodia: { notas: 4, rango: [0, 4], saltoMax: 1, inicio: [0, 2, 4] },
-        nivel: 'facil',
-      }),
-      ejercicioDictado({
-        id: 'dictado-melodico-primeros-saltos',
-        titulo: 'Primeros saltos',
-        descripcion: 'Melodías de 4 notas del I al V de Do mayor, con saltos de tercera.',
-        tonalidad: 'Do',
-        melodia: { notas: 4, rango: [0, 4], saltoMax: 2, inicio: [0, 2, 4], minSaltos: 1 },
-        nivel: 'facil',
-      }),
-      ejercicioDictado({
-        id: 'dictado-melodico-escala-completa',
-        titulo: 'Escala completa',
-        descripcion:
-          'Melodías de 5 notas en Do, Sol o Fa mayor, por grados conjuntos y terceras. Terminan en la tónica.',
-        tonalidad: ['Do', 'Sol', 'Fa'],
-        melodia: { notas: 5, rango: [0, 7], saltoMax: 2, final: [0] },
-        nivel: 'normal',
-      }),
-      ejercicioDictado({
-        id: 'dictado-melodico-arpegio',
-        titulo: 'Arpegio de tónica',
-        descripcion:
-          'Melodías de 5 notas en Do, Sol o Fa mayor que saltan entre las notas del acorde I–III–V.',
-        tonalidad: ['Do', 'Sol', 'Fa'],
-        melodia: { notas: 5, rango: [0, 7], saltoMax: 7, arpegio: true, minSaltos: 2, final: [0] },
-        nivel: 'normal',
-      }),
-      ejercicioDictado({
-        id: 'dictado-melodico-clave-fa',
-        titulo: 'Escala completa en clave de fa',
-        descripcion:
-          'Melodías graves de 5 notas en Do, Sol o Fa mayor, por grados conjuntos y terceras, en clave de fa.',
-        tonalidad: ['Do', 'Sol', 'Fa'],
-        octava: 3,
-        melodia: { notas: 5, rango: [-3, 4], saltoMax: 2, final: [0] },
-        nivel: 'normal',
-      }),
-      ejercicioDictado({
-        id: 'dictado-melodico-tonalidad-aleatoria',
-        titulo: 'Tonalidad aleatoria',
-        descripcion:
-          'Melodías de 6 notas en una tonalidad de hasta tres alteraciones, con saltos de hasta quinta.',
-        tonalidad: HASTA_TRES_ALTERACIONES,
-        melodia: { notas: 6, rango: [0, 7], saltoMax: 4, inicio: [0, 2, 4], final: [0] },
-        nivel: 'avanzado',
-      }),
-      ejercicioDictado({
-        id: 'dictado-melodico-sensible',
-        titulo: 'Sensible y resolución',
-        descripcion:
-          'Melodías de 6 notas que pasan por el VII y el IV: el VII resuelve al I y el IV al III.',
-        tonalidad: HASTA_TRES_ALTERACIONES,
-        melodia: {
-          notas: 6,
-          rango: [-1, 7],
-          saltoMax: 4,
-          inicio: [0, 2, 4],
-          final: [0],
-          resolverTendencias: true,
-          incluir: [6, 3],
-        },
-        nivel: 'avanzado',
-      }),
-      ejercicioDictado({
-        id: 'dictado-melodico-saltos-amplios',
-        titulo: 'Saltos amplios en dos octavas',
-        descripcion:
-          'Melodías de 8 notas en cualquier tonalidad mayor, con saltos de hasta una octava.',
-        tonalidad: 'aleatoria',
-        melodia: { notas: 8, rango: [-3, 10], saltoMax: 7, inicio: [0, 2, 4], minSaltos: 3, final: [0] },
-        nivel: 'experto',
-      }),
-    ],
-  },
-  {
-    id: 'notas-y-ritmo',
-    nombre: 'Notas y ritmo',
-    ejercicios: [
-      ejercicioDictado({
-        id: 'dictado-melodico-con-ritmo',
-        titulo: 'Melodía con ritmo',
-        descripcion:
-          'Dos compases en 4/4 con negras, blancas y corcheas: escribe la nota y la figura de cada sonido.',
-        tonalidad: 'aleatoria',
-        melodia: { rango: [0, 7], saltoMax: 4, inicio: [0, 2, 4], final: [0] },
-        ritmo: { compases: 2 },
-        nivel: 'experto',
-      }),
-    ],
-  },
+  { id: 'clave-sol', nombre: 'Clave de sol', ejercicios: CLAVE_SOL },
 ]
 
 export const EJERCICIOS = CATEGORIAS.flatMap((c) => c.ejercicios)

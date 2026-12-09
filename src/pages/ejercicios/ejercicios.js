@@ -2,10 +2,11 @@ import {
   faArrowsUpDown,
   faBookOpen,
   faDrum,
+  faHandsClapping,
   faMusic,
   faStairs,
 } from '@fortawesome/free-solid-svg-icons'
-import Lectura from './lectura/Lectura.jsx'
+import LecturaMelodica from './lectura-melodica/LecturaMelodica.jsx'
 import TonalidadesGrados from './tonalidades-grados/TonalidadesGrados.jsx'
 import Intervalos from './intervalos/Intervalos.jsx'
 import DictadosMelodicos from './dictado-melodico/DictadosMelodicos.jsx'
@@ -47,10 +48,17 @@ export const EJERCICIOS = [
     componente: null,
   },
   {
-    id: 'lectura',
-    titulo: 'Lectura de partituras',
+    id: 'lectura-melodica',
+    titulo: 'Lectura melódica',
     descripcion: 'Sigue la partitura y canta las notas en clave de sol y de fa.',
     icono: faBookOpen,
-    componente: Lectura,
+    componente: LecturaMelodica,
+  },
+  {
+    id: 'lectura-ritmica',
+    titulo: 'Lectura rítmica',
+    descripcion: 'Sigue la partitura y marca el ritmo de sus figuras.',
+    icono: faHandsClapping,
+    componente: null,
   },
 ]
