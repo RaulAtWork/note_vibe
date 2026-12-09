@@ -35,7 +35,7 @@ function Changelog() {
   return (
     <section className="changelog" aria-labelledby="changelog-titulo">
       <h3 id="changelog-titulo">
-        Novedades de la versión {ultima.version}
+        {ultima.version ? `Novedades de la versión ${ultima.version}` : 'Novedades aún sin versión'}
         <span className="changelog-fecha">{formatearFecha(ultima.fecha)}</span>
       </h3>
       <CambiosVersion entrada={ultima} />

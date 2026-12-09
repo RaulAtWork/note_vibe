@@ -7,6 +7,7 @@ import {
   intervalo,
   midiDeNota,
   nombreNota,
+  notaPorIntervalo,
 } from '../../../musica/teoria.js'
 import { notaDePaso } from '../../../musica/melodias.js'
 import { registrarSerie } from '../../../progreso.js'
@@ -22,6 +23,9 @@ import { leerIntervalo } from './ejercicios.js'
  * arriba, y el usuario dice qué intervalo forman eligiendo entre los del
  * ejercicio. La primera nota se ve en el pentagrama desde el principio; la
  * segunda aparece al responder.
+ *
+ * Tras responder, cada botón de intervalo hace sonar ese intervalo desde la
+ * misma nota grave, para comparar cómo suenan (y lo muestra en el pentagrama).
  *
  * Primero se elige el intervalo al azar (así todos salen con la misma
  * frecuencia) y luego una de las parejas de notas de la escala que lo forman.
@@ -62,6 +66,7 @@ function ReconocerIntervalo({ ejercicio, volverA }) {
   const [numero, setNumero] = useState(0) // pregunta actual (1..totalIntentos)
   const [pregunta, setPregunta] = useState(null) // { intervaloId, pareja }
   const [respuesta, setRespuesta] = useState(null) // id del intervalo elegido
+  const [comparando, setComparando] = useState(null) // id del intervalo escuchado tras responder
   const [aciertos, setAciertos] = useState(0)
   const [progreso, setProgreso] = useState(null) // progreso guardado al terminar
 
@@ -80,6 +85,7 @@ function ReconocerIntervalo({ ejercicio, volverA }) {
     setNumero(siguienteNumero)
     setPregunta(nueva)
     setRespuesta(null)
+    setComparando(null)
     setFase('pregunta')
     tocarPareja(nueva.pareja)
   }
@@ -96,6 +102,7 @@ function ReconocerIntervalo({ ejercicio, volverA }) {
     setNumero(0)
     setPregunta(null)
     setRespuesta(null)
+    setComparando(null)
     setAciertos(0)
     setProgreso(null)
   }
@@ -111,20 +118,43 @@ function ReconocerIntervalo({ ejercicio, volverA }) {
     }
   }
 
+  // Pareja de notas de un intervalo cualquiera desde la nota grave de la pregunta
+  function parejaDesdeBase(id) {
+    const { numero: num, calidad } = leerIntervalo(id)
+    const base = pregunta.pareja[0]
+    return [base, notaPorIntervalo(base, num, calidad)]
+  }
+
+  // Tras responder, los botones sirven para escuchar cada intervalo desde la misma nota
+  function escuchar(id) {
+    setComparando(id)
+    tocarPareja(parejaDesdeBase(id))
+  }
+
+  function repetirIntervalo() {
+    setComparando(null)
+    tocarPareja(pregunta.pareja)
+  }
+
   function claseOpcion(id) {
     if (fase !== 'respondida') return undefined
-    if (id === pregunta.intervaloId) return 'correcta'
-    if (id === respuesta) return 'incorrecta'
-    return undefined
+    const clases = []
+    if (id === pregunta.intervaloId) clases.push('correcta')
+    else if (id === respuesta) clases.push('incorrecta')
+    if (id === comparando) clases.push('sonando')
+    return clases.join(' ') || undefined
   }
 
   const hayPregunta = fase === 'pregunta' || fase === 'respondida'
   const acertada = fase === 'respondida' && respuesta === pregunta.intervaloId
   const correcto = pregunta && leerIntervalo(pregunta.intervaloId)
 
-  // Pentagrama: la primera nota siempre; la segunda, al responder
+  // Pentagrama: la primera nota siempre; la segunda, al responder (o la del
+  // intervalo que se está comparando)
+  const parejaVisible =
+    pregunta && fase === 'respondida' && comparando ? parejaDesdeBase(comparando) : pregunta?.pareja
   const notasPentagrama = pregunta
-    ? pregunta.pareja
+    ? parejaVisible
         .slice(0, fase === 'respondida' ? 2 : 1)
         .map((nota) => ({ ...nota, texto: nombreNota(nota) }))
     : []
@@ -168,7 +198,7 @@ function ReconocerIntervalo({ ejercicio, volverA }) {
               </button>
             )}
             {hayPregunta && (
-              <button type="button" onClick={() => tocarPareja(pregunta.pareja)}>
+              <button type="button" onClick={repetirIntervalo}>
                 <FontAwesomeIcon icon={faVolumeHigh} /> Repetir intervalo
               </button>
             )}
@@ -192,8 +222,13 @@ function ReconocerIntervalo({ ejercicio, volverA }) {
                 key={i.id}
                 type="button"
                 className={claseOpcion(i.id)}
-                disabled={fase !== 'pregunta'}
-                onClick={() => responder(i.id)}
+                disabled={fase !== 'pregunta' && fase !== 'respondida'}
+                onClick={() => (fase === 'respondida' ? escuchar(i.id) : responder(i.id))}
+                title={
+                  fase === 'respondida'
+                    ? `Escuchar ${i.nombre} desde ${nombreNota(pregunta.pareja[0])}`
+                    : undefined
+                }
               >
                 <span className="intervalo-opcion-abreviatura">{i.abreviatura}</span>
                 <span className="intervalo-opcion-nombre">{i.nombre}</span>
@@ -211,6 +246,15 @@ function ReconocerIntervalo({ ejercicio, volverA }) {
               `${acertada ? '¡Correcto!' : 'No.'} ${nombreNota(pregunta.pareja[0])}–${nombreNota(
                 pregunta.pareja[1],
               )} es una ${correcto.nombre} (${correcto.abreviatura}).`}
+          </p>
+
+          <p className="intervalo-comparar">
+            {fase === 'respondida' &&
+              (comparando
+                ? `Sonando: ${nombreNota(pregunta.pareja[0])}–${nombreNota(
+                    parejaDesdeBase(comparando)[1],
+                  )}, ${leerIntervalo(comparando).nombre} (${leerIntervalo(comparando).abreviatura}).`
+                : `Pulsa cualquier intervalo para escucharlo desde ${nombreNota(pregunta.pareja[0])}.`)}
           </p>
 
           <div className="intervalo-pentagrama">

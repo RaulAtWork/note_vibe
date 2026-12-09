@@ -69,6 +69,20 @@
   color: #fff;
 }
 
+/* Tras responder: el intervalo que se está escuchando para comparar */
+.intervalo-opciones button.sonando {
+  outline: 3px solid var(--links);
+  outline-offset: 2px;
+}
+
+/* Indicación para comparar intervalos (reserva su altura) */
+.intervalo-comparar {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--text-muted);
+}
+
 /* Reserva su altura aunque esté vacío, para que nada salte al responder */
 .intervalo-resultado {
   min-height: 1.5em;

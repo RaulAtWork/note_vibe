@@ -4,11 +4,20 @@
  *
  * Versionado semántico (major.minor.patch). La versión actual está en
  * package.json y la primera entrada de esta lista debe coincidir con ella.
+ * Excepción: una primera entrada con `version: null` recoge cambios aún sin
+ * versión; al subir la versión se le pone el número y la fecha.
  *
  * Cada entrada: { version, fecha ('AAAA-MM-DD'), nuevo: [], cambios: [], arreglos: [] }
  * (las listas vacías se pueden omitir).
  */
 export const CHANGELOG = [
+  {
+    version: null,
+    fecha: '2026-12-09',
+    nuevo: [
+      'Intervalos: tras responder, puedes pulsar cualquier intervalo para escucharlo desde la misma nota grave y verlo en el pentagrama.',
+    ],
+  },
   {
     version: '0.1.1',
     fecha: '2026-11-28',
