@@ -18,7 +18,8 @@ export const CHANGELOG = [
       'Intervalos: tras responder, puedes pulsar cualquier intervalo para escucharlo desde la misma nota grave y verlo en el pentagrama.',
       'Dictado melódico: siete dictados nuevos de notas y ritmo en clave de sol y Do mayor, empezando siempre en el Do grave: tres fáciles (pentacordo y escala, por grados conjuntos y terceras), tres normales (pentatónica, silencios y saltos de hasta quinta justa) y uno avanzado (síncopas, contratiempos y saltos de hasta octava).',
       'Dictado melódico: tempo propio de cada ejercicio: negra = 40 en los fáciles, 50 en los dos primeros normales y 60 en el último normal y el avanzado, que tienen 4 compases (escritos en dos líneas).',
-      'Silencios de negra y de corchea en el pentagrama y en los dictados.',
+      'Dictado rítmico: seis dictados en 4/4 a negra = 50. Escuchas un ritmo, con un metrónomo que marca cada negra, y escribes sus figuras y silencios en una línea rítmica: blancas, negras y corcheas (fácil), con silencios de negra y de corchea (normal), y con semicorcheas y silencio de semicorchea (avanzado).',
+      'Silencios de negra, corchea y semicorchea en el pentagrama y en los dictados; semicorcheas unidas por tiempos y línea rítmica con clave de percusión.',
       'Sección de Lectura rítmica (en construcción).',
     ],
     cambios: [

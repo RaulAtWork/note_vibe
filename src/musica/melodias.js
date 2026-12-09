@@ -8,9 +8,10 @@ import { escalaMayor } from './teoria.js'
  *   -1 = VII de la octava inferior, -3 = V de la octava inferior…
  *
  * Un ritmo es una lista de figuras { figura, duracion, haz? } con la
- * duración en corcheas (corchea 1, negra 2, blanca 4). Las corcheas que
- * forman un tiempo comparten `haz` (se dibujan unidas por una barra). Los
- * silencios llevan `silencio: true` (de negra o de corchea).
+ * duración en corcheas (semicorchea 0,5, corchea 1, negra 2, blanca 4). Las
+ * corcheas y semicorcheas seguidas dentro de un mismo tiempo comparten `haz`
+ * (se dibujan unidas por una barra). Los silencios llevan `silencio: true`
+ * (de negra, de corchea o de semicorchea).
  */
 
 // Grados del acorde de tónica (I, III, V), módulo 7
@@ -132,15 +133,17 @@ export function generarMelodia({
 }
 
 export const FIGURAS = {
+  semicorchea: { nombre: 'Semicorchea', duracion: 0.5 },
   corchea: { nombre: 'Corchea', duracion: 1 },
   negra: { nombre: 'Negra', duracion: 2 },
   blanca: { nombre: 'Blanca', duracion: 4 },
 }
 
 /**
- * Añade `haz` a las corcheas que forman un tiempo completo (dos corcheas
- * seguidas empezando en un tiempo), para dibujarlas unidas. Las corcheas
- * sueltas (síncopas, contratiempos, junto a un silencio) llevan corchete.
+ * Añade `haz` a las corcheas y semicorcheas seguidas dentro de un mismo tiempo
+ * (de negra), para dibujarlas unidas; el valor es la posición del tiempo. Un
+ * silencio corta el grupo. Las que quedan solas (síncopas, contratiempos,
+ * junto a un silencio) llevan corchete.
  * @param {(string | { figura: string, silencio?: boolean })[]} figuras Nombres de
  *        figura de FIGURAS, u objetos con la figura y si es un silencio
  * @returns {{ figura: string, duracion: number, haz?: number, silencio?: true }[]}
@@ -154,16 +157,41 @@ export function agruparCorcheas(figuras) {
     posicion += elemento.duracion
     return elemento
   })
-  const esCorchea = (e) => e?.figura === 'corchea' && !e.silencio
-  resultado.forEach((e, i) => {
-    const siguiente = resultado[i + 1]
-    if (esCorchea(e) && e.posicion % 2 === 0 && esCorchea(siguiente)) {
-      e.haz = e.posicion
-      siguiente.haz = e.posicion
-    }
+  const conHaz = (e) => ['corchea', 'semicorchea'].includes(e.figura) && !e.silencio
+  // Tiempo (de negra) en el que empieza y acaba cada figura
+  const tiempo = (e) => Math.floor(e.posicion / 2)
+  const tiempoFinal = (e) => Math.floor((e.posicion + e.duracion - 0.001) / 2)
+  let grupo = []
+  const cerrarGrupo = () => {
+    if (grupo.length > 1) grupo.forEach((e) => (e.haz = tiempo(grupo[0]) * 2))
+    grupo = []
+  }
+  resultado.forEach((e) => {
+    const cabeEnGrupo =
+      conHaz(e) && tiempo(e) === tiempoFinal(e) && (grupo.length === 0 || tiempo(grupo[0]) === tiempo(e))
+    if (!cabeEnGrupo) cerrarGrupo()
+    if (conHaz(e) && tiempo(e) === tiempoFinal(e)) grupo.push(e)
   })
+  cerrarGrupo()
   resultado.forEach((e) => delete e.posicion)
   return resultado
+}
+
+/**
+ * Reparte una lista de figuras { figura } en líneas de `corcheasPorLinea`:
+ * devuelve [{ desde, hasta }], los índices de cada línea (una línea aún vacía
+ * queda como { desde: n, hasta: n }).
+ */
+export function repartirEnLineas(entradas, corcheasPorLinea, numLineas) {
+  const lineas = Array.from({ length: numLineas }, () => null)
+  let posicion = 0
+  entradas.forEach((e, i) => {
+    const l = Math.floor(posicion / corcheasPorLinea)
+    if (lineas[l]) lineas[l].hasta = i + 1
+    else lineas[l] = { desde: i, hasta: i + 1 }
+    posicion += FIGURAS[e.figura].duracion
+  })
+  return lineas.map((l) => l ?? { desde: entradas.length, hasta: entradas.length })
 }
 
 /**
@@ -197,6 +225,10 @@ const SILENCIO = (figura) => ({ figura, silencio: true })
  * @param {boolean} [opciones.silencios=false] Silencio de negra, y corchea + silencio de corchea
  * @param {boolean} [opciones.sincopas=false] Corchea–negra–corchea (en el 1.º o 3.º tiempo)
  * @param {boolean} [opciones.contratiempos=false] Silencio de corchea + corchea
+ * @param {boolean} [opciones.semicorcheas=false] Cuatro semicorcheas, corchea + dos
+ *        semicorcheas y dos semicorcheas + corchea
+ * @param {boolean} [opciones.silenciosSemicorchea=false] Silencio de semicorchea + tres
+ *        semicorcheas, y tres semicorcheas + silencio de semicorchea
  * @param {number} [opciones.minSonidos=1] Mínimo de notas (sin contar silencios)
  */
 export function generarRitmo(
@@ -208,6 +240,8 @@ export function generarRitmo(
     silencios = false,
     sincopas = false,
     contratiempos = false,
+    semicorcheas = false,
+    silenciosSemicorchea = false,
     minSonidos = 1,
   } = {},
 ) {
@@ -235,6 +269,21 @@ export function generarRitmo(
         }
         if (contratiempos && !alPrincipio && !alFinal) {
           opciones.push({ figuras: [SILENCIO('corchea'), NOTA('corchea')], tiempos: 1, peso: 0.8 })
+        }
+        if (semicorcheas && !alFinal) {
+          const s = NOTA('semicorchea')
+          opciones.push(
+            { figuras: [s, s, s, s], tiempos: 1, peso: 1.2 },
+            { figuras: [NOTA('corchea'), s, s], tiempos: 1, peso: 1 },
+            { figuras: [s, s, NOTA('corchea')], tiempos: 1, peso: 1 },
+          )
+        }
+        if (silenciosSemicorchea && !alFinal) {
+          const s = NOTA('semicorchea')
+          if (!alPrincipio) {
+            opciones.push({ figuras: [SILENCIO('semicorchea'), s, s, s], tiempos: 1, peso: 0.7 })
+          }
+          opciones.push({ figuras: [s, s, s, SILENCIO('semicorchea')], tiempos: 1, peso: 0.7 })
         }
         if (sincopas && tiempo % 2 === 0 && !(ultimoCompas && tiempo === 2)) {
           opciones.push({

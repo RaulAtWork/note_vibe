@@ -10,6 +10,7 @@ import LecturaMelodica from './lectura-melodica/LecturaMelodica.jsx'
 import TonalidadesGrados from './tonalidades-grados/TonalidadesGrados.jsx'
 import Intervalos from './intervalos/Intervalos.jsx'
 import DictadosMelodicos from './dictado-melodico/DictadosMelodicos.jsx'
+import DictadosRitmicos from './dictado-ritmico/DictadosRitmicos.jsx'
 
 /*
  * Índice de la sección Ejercicios: cada entrada es una card.
@@ -45,7 +46,7 @@ export const EJERCICIOS = [
     titulo: 'Dictado rítmico',
     descripcion: 'Escucha un ritmo y escribe sus figuras.',
     icono: faDrum,
-    componente: null,
+    componente: DictadosRitmicos,
   },
   {
     id: 'lectura-melodica',

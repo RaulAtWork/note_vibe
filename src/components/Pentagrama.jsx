@@ -10,17 +10,21 @@ import './Pentagrama.css'
  * Props:
  *   notas: [{ letra, alteracion, octava, texto?, subtexto?, figura?, haz?, clase? }]
  *          (formato de src/musica/teoria.js; texto y subtexto se escriben debajo)
- *          figura: 'redonda' (por defecto) | 'blanca' | 'negra' | 'corchea'
- *          haz: las corcheas seguidas con el mismo valor de `haz` se unen con
- *               una barra; sin `haz`, cada corchea lleva su corchete
+ *          figura: 'redonda' (por defecto) | 'blanca' | 'negra' | 'corchea' | 'semicorchea'
+ *          haz: las corcheas y semicorcheas seguidas con el mismo valor de `haz`
+ *               se unen con una barra (las semicorcheas, con una segunda barra);
+ *               sin `haz`, cada una lleva su corchete
  *          clase: clase CSS extra de la nota ('correcta' | 'incorrecta' | 'dada')
- *          silencio: es un silencio de la figura indicada ('negra' o 'corchea');
+ *          silencio: es un silencio de la figura indicada ('negra', 'corchea' o 'semicorchea');
  *                    no necesita letra, alteración ni octava
  *          simultanea: suena a la vez que la nota anterior (intervalo armónico o
  *                      acorde); se dibuja en su misma posición. Pensado para
  *                      redondas: el texto conviene ponerlo en una sola de ellas
  *   resaltada: índice de la nota a resaltar (o null)
  *   clave: 'sol' (por defecto) o 'fa'
+ *   ritmica: en lugar del pentagrama dibuja una sola línea con la clave de
+ *            percusión; todas las notas van en ella con la plica hacia arriba
+ *            (para dictados y lecturas de ritmo: la altura no importa)
  *   compas: indicación de compás que se dibuja tras la clave (p. ej. '4/4')
  *   barras: índices de las notas tras las que va una barra de compás
  *   minNotas: reserva el ancho de al menos este número de notas, para que el
@@ -62,13 +66,18 @@ const GLIFOS = {
     blanca: '',
     negra: '',
     corchea: '',
+    semicorchea: '',
   },
+  clavePercusion: '', // unpitchedPercussionClef1
   silencios: {
     negra: '', // restQuarter
     corchea: '', // rest8th
+    semicorchea: '', // rest16th
   },
   corcheteArriba: '',
   corcheteAbajo: '',
+  corcheteSemicorcheaArriba: '', // flag16thUp
+  corcheteSemicorcheaAbajo: '', // flag16thDown
   cifras: '', // timeSig0; las demás cifras van seguidas
   alteraciones: {
     '-2': '',
@@ -88,6 +97,7 @@ function Pentagrama({
   notas,
   resaltada = null,
   clave = 'sol',
+  ritmica = false,
   compas = null,
   barras = [],
   minNotas = 0,
@@ -97,8 +107,8 @@ function Pentagrama({
   const { pasoLineaInferior, pasoClave } = CLAVES[clave]
   const pasoLineaSuperior = pasoLineaInferior + 8
   const pasoLineaCentral = pasoLineaInferior + 4
-  // Los silencios se dibujan centrados en la línea central
-  const pasoDe = (nota) => (nota.silencio ? pasoLineaCentral : paso(nota))
+  // Los silencios (y todas las notas, en una línea rítmica) van en la línea central
+  const pasoDe = (nota) => (nota.silencio || ritmica ? pasoLineaCentral : paso(nota))
   const yDePaso = (p) => Y_LINEA_INFERIOR - ((p - pasoLineaInferior) * ESPACIO) / 2
 
   function lineasAdicionales(p) {
@@ -152,21 +162,24 @@ function Pentagrama({
   // Si hay notas muy agudas, el dibujo crece hacia arriba para que quepan
   const yMasAlta = Math.min(Y_LINEA_INFERIOR, ...notas.map((n) => yDePaso(pasoDe(n))))
   const yInicio = Math.min(0, Math.floor(yMasAlta - 12))
-  const lineas = [0, 1, 2, 3, 4].map((i) => Y_LINEA_INFERIOR - i * ESPACIO)
-  const yLineaSuperior = lineas.at(-1)
+  const lineas = ritmica
+    ? [yDePaso(pasoLineaCentral)]
+    : [0, 1, 2, 3, 4].map((i) => Y_LINEA_INFERIOR - i * ESPACIO)
+  const yLineaSuperior = Y_LINEA_INFERIOR - 4 * ESPACIO
 
   // Plicas: dirección y extremo de cada nota con plica. Las corcheas unidas por
   // una barra comparten dirección y la barra queda horizontal.
   const plicas = notas.map((nota) => {
     const figura = nota.figura ?? 'redonda'
     if (figura === 'redonda' || nota.silencio) return null
-    const y = yDePaso(paso(nota))
-    const arriba = paso(nota) < pasoLineaCentral
-    return { arriba, extremo: arriba ? y - LONGITUD_PLICA : y + LONGITUD_PLICA, y, corchete: figura === 'corchea' }
+    const y = yDePaso(pasoDe(nota))
+    const arriba = ritmica || pasoDe(nota) < pasoLineaCentral
+    const corchete = figura === 'corchea' || figura === 'semicorchea'
+    return { arriba, extremo: arriba ? y - LONGITUD_PLICA : y + LONGITUD_PLICA, y, corchete }
   })
-  const grupos = [] // [{ desde, hasta }] de corcheas unidas
+  const grupos = [] // [{ desde, hasta }] de corcheas y semicorcheas unidas
   notas.forEach((nota, i) => {
-    if (nota.figura !== 'corchea' || nota.silencio || nota.haz == null) return
+    if (!['corchea', 'semicorchea'].includes(nota.figura) || nota.silencio || nota.haz == null) return
     const ultimo = grupos.at(-1)
     if (ultimo && ultimo.hasta === i - 1 && notas[i - 1].haz === nota.haz) ultimo.hasta = i
     else grupos.push({ desde: i, hasta: i })
@@ -175,8 +188,8 @@ function Pentagrama({
     .filter((g) => g.hasta > g.desde)
     .map(({ desde, hasta }) => {
       const indices = Array.from({ length: hasta - desde + 1 }, (_, k) => desde + k)
-      const media = indices.reduce((s, i) => s + paso(notas[i]), 0) / indices.length
-      const arriba = media < pasoLineaCentral
+      const media = indices.reduce((s, i) => s + pasoDe(notas[i]), 0) / indices.length
+      const arriba = ritmica || media < pasoLineaCentral
       indices.forEach((i) => {
         plicas[i].arriba = arriba
         plicas[i].corchete = false
@@ -189,6 +202,24 @@ function Pentagrama({
       return { desde, hasta, y, arriba }
     })
   const xPlica = (i) => xNota[i] + (plicas[i].arriba ? MEDIA_CABEZA : -MEDIA_CABEZA)
+
+  // Segundas barras de las semicorcheas de cada grupo: sobre las seguidas, y un
+  // trozo corto hacia la nota vecina si una semicorchea queda sola
+  const barrasSemicorcheas = barrasCorcheas.flatMap(({ desde, hasta, y, arriba }) => {
+    const ySegunda = arriba ? y + GROSOR_BARRA + 3 : y - 2 * GROSOR_BARRA - 3
+    const esSemi = (i) => notas[i].figura === 'semicorchea'
+    const tramos = []
+    for (let i = desde; i <= hasta; i++) {
+      if (!esSemi(i)) continue
+      let fin = i
+      while (fin < hasta && esSemi(fin + 1)) fin++
+      if (fin > i) tramos.push({ x1: xPlica(i), x2: xPlica(fin), y: ySegunda, desde })
+      else if (i === hasta) tramos.push({ x1: xPlica(i) - 9, x2: xPlica(i), y: ySegunda, desde })
+      else tramos.push({ x1: xPlica(i), x2: xPlica(i) + 9, y: ySegunda, desde })
+      i = fin
+    }
+    return tramos
+  })
 
   // Posición del cursor: interpolada entre la nota actual y la siguiente
   let xCursor = null
@@ -212,8 +243,11 @@ function Pentagrama({
         <line key={y} x1={4} x2={ancho - 4} y1={y} y2={y} className="pentagrama-linea" />
       ))}
 
-      <text x={8} y={yDePaso(pasoClave)} fontSize={TAMANO_FUENTE} className="pentagrama-glifo">
-        {clave === 'fa' ? GLIFOS.claveFa : GLIFOS.claveSol}
+      <text
+        x={ritmica ? 20 : 8}
+        y={yDePaso(ritmica ? pasoLineaCentral : pasoClave)}
+        fontSize={TAMANO_FUENTE} className="pentagrama-glifo">
+        {ritmica ? GLIFOS.clavePercusion : clave === 'fa' ? GLIFOS.claveFa : GLIFOS.claveSol}
       </text>
 
       {compas &&
@@ -266,7 +300,7 @@ function Pentagrama({
             </g>
           )
         }
-        const p = paso(nota)
+        const p = pasoDe(nota)
         const y = yDePaso(p)
         const plica = plicas[i]
         return (
@@ -281,7 +315,7 @@ function Pentagrama({
                 className="pentagrama-linea"
               />
             ))}
-            {nota.alteracion !== 0 && (
+            {!ritmica && Boolean(nota.alteracion) && (
               <text
                 x={xAlteracion[i]}
                 y={y}
@@ -317,7 +351,13 @@ function Pentagrama({
                 fontSize={TAMANO_FUENTE}
                 className="pentagrama-glifo"
               >
-                {plica.arriba ? GLIFOS.corcheteArriba : GLIFOS.corcheteAbajo}
+                {figura === 'semicorchea'
+                  ? plica.arriba
+                    ? GLIFOS.corcheteSemicorcheaArriba
+                    : GLIFOS.corcheteSemicorcheaAbajo
+                  : plica.arriba
+                    ? GLIFOS.corcheteArriba
+                    : GLIFOS.corcheteAbajo}
               </text>
             )}
             {nota.texto && (
@@ -340,6 +380,17 @@ function Pentagrama({
           x={xPlica(desde) - 0.6}
           y={arriba ? y : y - GROSOR_BARRA}
           width={xPlica(hasta) - xPlica(desde) + 1.2}
+          height={GROSOR_BARRA}
+          className={['pentagrama-barra-corcheas', notas[desde].clase].filter(Boolean).join(' ')}
+        />
+      ))}
+
+      {barrasSemicorcheas.map(({ x1, x2, y, desde }) => (
+        <rect
+          key={`${x1}-${y}`}
+          x={x1 - 0.6}
+          y={y}
+          width={x2 - x1 + 1.2}
           height={GROSOR_BARRA}
           className={['pentagrama-barra-corcheas', notas[desde].clase].filter(Boolean).join(' ')}
         />

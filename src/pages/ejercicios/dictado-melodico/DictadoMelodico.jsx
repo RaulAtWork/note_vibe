@@ -28,6 +28,7 @@ import {
   generarRitmo,
   gradoDePaso,
   notaDePaso,
+  repartirEnLineas,
 } from '../../../musica/melodias.js'
 import { registrarSerie } from '../../../progreso.js'
 import MarcoEjercicio from '../../../components/MarcoEjercicio.jsx'
@@ -79,19 +80,8 @@ function elegirTonalidad(tonalidad) {
   return TONALIDADES_MAYORES.find((t) => t.id === id)
 }
 
-// Reparte una lista { figura } en líneas de COMPASES_POR_LINEA compases:
-// [{ desde, hasta }] índices de cada línea (vacía si aún no tiene nada)
-function lineasDe(entradas, numLineas) {
-  const lineas = Array.from({ length: numLineas }, () => null)
-  let posicion = 0
-  entradas.forEach((e, i) => {
-    const l = Math.floor(posicion / CORCHEAS_POR_LINEA)
-    if (lineas[l]) lineas[l].hasta = i + 1
-    else lineas[l] = { desde: i, hasta: i + 1 }
-    posicion += FIGURAS[e.figura].duracion
-  })
-  return lineas.map((l) => l ?? { desde: entradas.length, hasta: entradas.length })
-}
+const lineasDe = (entradas, numLineas) =>
+  repartirEnLineas(entradas, CORCHEAS_POR_LINEA, numLineas)
 
 // Ritmo al azar con como mucho MAX_ELEMENTOS_POR_LINEA notas y silencios por línea
 function nuevoRitmo({ compases, ...opciones }) {

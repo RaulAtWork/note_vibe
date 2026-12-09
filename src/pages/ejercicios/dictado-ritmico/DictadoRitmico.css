@@ -1,0 +1,88 @@
+/* Ejercicio «Dictado rítmico» (centro del MarcoEjercicio) */
+
+/* Botones de acción: Empezar, o Repetir ritmo / Mi respuesta / Otro dictado */
+.ritmico-accion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ritmico-accion button {
+  min-width: 150px;
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.ritmico-accion .ritmico-siguiente,
+.ritmico-edicion .ritmico-comprobar:not(:disabled) {
+  background: var(--links);
+  color: #fff;
+}
+
+/* Líneas rítmicas, una debajo de otra */
+.ritmico-pentagrama {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 1000px;
+}
+
+.ritmico-resultado {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ritmico-resultado.acierto {
+  color: var(--acierto);
+}
+
+.ritmico-resultado.fallo {
+  color: var(--fallo);
+}
+
+/* Zona de respuesta: figuras, silencios y Borrar / Comprobar */
+.ritmico-entrada {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.ritmico-figuras,
+.ritmico-edicion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ritmico-figuras button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 16px;
+}
+
+.ritmico-glifo {
+  font-family: 'Bravura';
+  font-size: 26px;
+  line-height: 1;
+  /* El glifo se apoya en la cabeza de la nota: lo bajamos para centrarlo */
+  position: relative;
+  top: 8px;
+  margin-top: -14px;
+}
+
+/* Los silencios están centrados en la línea base: sin desplazamiento */
+.ritmico-glifo.silencio {
+  top: 0;
+  margin-top: 0;
+}
+
+.ritmico-edicion button {
+  min-width: 140px;
+  margin: 0;
+}
